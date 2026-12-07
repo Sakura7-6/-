@@ -1,0 +1,2699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>精品小店智能经营中心 V1.3</title>
+<style>
+:root{
+  --cream:#F7F4EE; --cream2:#FDFBF7; --paper:#FFFFFF;
+  --warm:#E9E3DA; --warm2:#DAD2C6; --line:#E5DED3;
+  --coffee:#3C2E25; --coffee2:#574436; --coffee3:#7C6655;
+  --sage:#8B9D83; --sage2:#6E8365; --sageSoft:#E7EDE3; --sageSoft2:#D6E0D1;
+  --ink:#2F2720; --sub:#6E6459; --muted:#9B9083;
+  --good:#4F7A5B; --goodSoft:#E5EFE6;
+  --warn:#B88235; --warnSoft:#F7EDDC;
+  --bad:#AE554B;  --badSoft:#F6E4E1;
+  --info:#557792; --infoSoft:#E5EDF3;
+  --r:14px; --r2:10px;
+  --sh:0 1px 2px rgba(60,46,37,.04),0 6px 22px rgba(60,46,37,.05);
+  --sidebarW:246px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--cream); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:13.5px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--sage2);text-decoration:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--warm2);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ============ 布局 ============ */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:var(--sidebarW);flex:0 0 var(--sidebarW);background:var(--coffee);
+  color:#EDE6DC;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+}
+.brand{padding:26px 22px 20px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand-mark{display:flex;align-items:center;gap:10px}
+.brand-mark .dot{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--sage);display:flex;align-items:center;justify-content:center}
+.brand-mark .dot i{width:8px;height:8px;border-radius:50%;background:var(--sage);display:block}
+.brand h1{font-size:15px;font-weight:600;letter-spacing:.06em;line-height:1.35}
+.brand .sub{font-size:10.5px;color:#A99A8B;letter-spacing:.14em;margin-top:5px;text-transform:uppercase}
+.nav{flex:1;overflow-y:auto;padding:14px 12px}
+.nav-group{font-size:10px;letter-spacing:.16em;color:#8C7C6C;padding:14px 12px 7px;text-transform:uppercase}
+.nav-item{
+  display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:var(--r2);
+  color:#D6CCBF;text-align:left;transition:.15s;margin-bottom:2px;position:relative;
+}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:rgba(139,157,131,.20);color:#fff}
+.nav-item.active:before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--sage)}
+.nav-item svg{width:16px;height:16px;flex:0 0 16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.nav-item .nt{flex:1;font-size:12.7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-item .tag{font-size:9.5px;padding:1px 6px;border-radius:20px;background:rgba(255,255,255,.10);color:#C8BBA9;letter-spacing:.04em;flex:0 0 auto}
+.nav-item.active .tag{background:var(--sage);color:#23301F}
+.side-foot{padding:14px 18px 18px;border-top:1px solid rgba(255,255,255,.09);font-size:10.5px;color:#93836F;line-height:1.8}
+.side-foot .row{display:flex;justify-content:space-between;gap:8px}
+.side-foot b{color:#D9CDBE;font-weight:500}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  height:62px;flex:0 0 62px;background:rgba(253,251,247,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 24px;position:sticky;top:0;z-index:20;
+}
+.topbar .crumb{font-size:12px;color:var(--muted)}
+.topbar .crumb b{color:var(--ink);font-weight:600;font-size:13.5px}
+.topbar .spacer{flex:1}
+.topbar .today{font-size:11.5px;color:var(--sub);white-space:nowrap}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;
+  border:1px solid var(--line);background:var(--paper);font-size:12px;color:var(--coffee2);
+  white-space:nowrap;transition:.15s;
+}
+.btn:hover{border-color:var(--sage);background:var(--sageSoft)}
+.btn.primary{background:var(--coffee);color:#F6F1E9;border-color:var(--coffee)}
+.btn.primary:hover{background:var(--coffee2)}
+.btn.sage{background:var(--sage);color:#fff;border-color:var(--sage)}
+.btn.sage:hover{background:var(--sage2)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad);border-color:#E7CFCB}
+.btn.sm{padding:4px 9px;font-size:11px;border-radius:6px}
+.btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+.banner{padding:9px 24px;font-size:11.5px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.banner.demo{background:var(--warnSoft);color:#7C5A22}
+.banner.live{background:var(--sageSoft);color:#41543B}
+.banner .spacer{flex:1}
+.banner b{font-weight:600}
+.view{padding:24px 26px 60px;max-width:1500px;width:100%;margin:0 auto}
+
+/* ============ 通用区块 ============ */
+.page-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.page-head h2{font-size:21px;font-weight:600;letter-spacing:.02em;color:var(--coffee)}
+.page-head .desc{font-size:12px;color:var(--sub);margin-top:3px}
+.page-head .spacer{flex:1}
+.pill{font-size:10px;padding:3px 9px;border-radius:20px;letter-spacing:.05em;font-weight:600}
+.pill.p0{background:var(--badSoft);color:var(--bad)}
+.pill.p1{background:var(--warnSoft);color:var(--warn)}
+.pill.p2{background:var(--infoSoft);color:var(--info)}
+.pill.base{background:var(--sageSoft);color:var(--sage2)}
+.pill.demo{background:var(--warnSoft);color:#8A6324}
+.pill.live{background:var(--goodSoft);color:var(--good)}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.card-h{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card-h h3{font-size:14px;font-weight:600;color:var(--coffee)}
+.card-h .note{font-size:11px;color:var(--muted)}
+.card-h .spacer{flex:1}
+.card-b{padding:18px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g23{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.g32{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.mt14{margin-top:14px}.mt18{margin-top:18px}.mb14{margin-bottom:14px}
+
+/* KPI */
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px 17px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sage)}
+.kpi.k-warn:before{background:var(--warn)} .kpi.k-bad:before{background:var(--bad)} .kpi.k-info:before{background:var(--info)}
+.kpi .lb{font-size:11.5px;color:var(--sub);display:flex;align-items:center;gap:5px}
+.kpi .lb .q{cursor:help;width:13px;height:13px;border-radius:50%;border:1px solid var(--warm2);color:var(--muted);font-size:9px;display:inline-flex;align-items:center;justify-content:center}
+.kpi .val{font-family:Georgia,"Times New Roman",serif;font-size:25px;line-height:1.25;margin-top:8px;color:var(--coffee);letter-spacing:-.01em}
+.kpi .val small{font-size:12px;font-family:inherit;color:var(--sub);margin-left:3px;font-weight:400}
+.kpi .sub{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+.kpi .delta{font-size:10.5px;margin-top:5px}
+.up{color:var(--good)}.down{color:var(--bad)}.flat{color:var(--muted)}
+
+/* 表格 */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);box-shadow:var(--sh)}
+.tbl-tools{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--cream2)}
+.tbl-tools .spacer{flex:1}
+.tbl-tools input,.tbl-tools select{border:1px solid var(--line);border-radius:7px;padding:5px 9px;background:var(--paper);font-size:11.5px;outline:none;max-width:190px}
+.tbl-tools input:focus,.tbl-tools select:focus{border-color:var(--sage)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+thead th{
+  background:var(--coffee);color:#F3EDE4;font-weight:500;text-align:left;padding:9px 10px;
+  white-space:nowrap;font-size:11px;letter-spacing:.03em;position:sticky;top:0;
+}
+tbody td{border-bottom:1px solid #F0EAE1;padding:6px 8px;vertical-align:middle}
+tbody tr:hover{background:#FBF8F2}
+tbody tr:last-child td{border-bottom:0}
+td .ci{width:100%;min-width:52px;border:1px solid transparent;background:transparent;padding:4px 6px;border-radius:5px;outline:none;font-size:11.5px}
+td .ci:hover{border-color:var(--line);background:var(--paper)}
+td .ci:focus{border-color:var(--sage);background:var(--paper);box-shadow:0 0 0 2px var(--sageSoft)}
+td select.ci{cursor:pointer}
+td .ro{color:var(--coffee2);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+td .thumb{width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--warm);cursor:pointer}
+td .imgbtn{font-size:10.5px;color:var(--sage2);border:1px dashed var(--warm2);border-radius:6px;padding:4px 7px}
+.del{color:var(--bad);font-size:11px;padding:3px 7px;border-radius:5px}
+.del:hover{background:var(--badSoft)}
+.empty{padding:34px 18px;text-align:center;color:var(--muted);font-size:12px;line-height:1.9}
+.empty b{color:var(--sub);font-weight:600}
+.tbl-foot{padding:9px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+
+/* 标签 / 徽标 */
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;padding:2px 8px;border-radius:20px;white-space:nowrap;line-height:1.7}
+.chip.g{background:var(--goodSoft);color:var(--good)}
+.chip.y{background:var(--warnSoft);color:var(--warn)}
+.chip.r{background:var(--badSoft);color:var(--bad)}
+.chip.b{background:var(--infoSoft);color:var(--info)}
+.chip.n{background:var(--warm);color:var(--sub)}
+.chip.s{background:var(--sageSoft);color:var(--sage2)}
+.chip.demo{background:#FBEFD8;color:#8A6324;border:1px dashed #D9B77C}
+
+/* 说明条 */
+.notice{background:var(--cream2);border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:8px;padding:11px 14px;font-size:11.5px;color:var(--sub);line-height:1.8}
+.notice.warn{border-left-color:var(--warn);background:var(--warnSoft);color:#785626}
+.notice.bad{border-left-color:var(--bad);background:var(--badSoft);color:#8A4038}
+.notice b{color:var(--ink)}
+.notice ul{margin:5px 0 0 16px}
+
+/* 段落 / 列表 */
+.section-t{font-size:13px;font-weight:600;color:var(--coffee);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.section-t:before{content:"";width:3px;height:13px;background:var(--sage);border-radius:2px}
+.plain-list{margin:0;padding-left:18px;color:var(--sub);font-size:12px;line-height:1.95}
+.plain-list li{margin-bottom:3px}
+.plain-list b{color:var(--ink)}
+.def-list{display:grid;gap:9px}
+.def-item{border:1px solid var(--line);border-radius:9px;padding:11px 13px;background:var(--cream2)}
+.def-item .n{font-size:12px;font-weight:600;color:var(--coffee)}
+.def-item .f{font-family:Georgia,serif;font-size:12.5px;color:var(--sage2);margin:4px 0;word-break:break-word}
+.def-item .d{font-size:11px;color:var(--sub);line-height:1.7}
+
+/* 图表 */
+.chart-box{position:relative;width:100%;height:210px}
+.chart-box canvas{width:100%;height:100%;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:10.5px;color:var(--sub);margin-top:8px}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:middle}
+
+/* 商机卡片 */
+.opp-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:9px}
+.opp-card .top{display:flex;align-items:flex-start;gap:9px}
+.opp-card .top .nm{font-size:13.5px;font-weight:600;color:var(--coffee);flex:1;line-height:1.45}
+.opp-card .score{font-family:Georgia,serif;font-size:22px;color:var(--sage2);line-height:1}
+.opp-card .score small{font-size:10px;font-family:inherit;color:var(--muted)}
+.opp-card .meta{font-size:11px;color:var(--sub);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+.opp-card .meta span b{color:var(--ink);font-weight:600}
+.opp-card .row{font-size:11px;color:var(--sub);line-height:1.7}
+.opp-card .row b{color:var(--coffee2)}
+.bar{height:5px;background:var(--warm);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sage);border-radius:5px}
+.opp-foot{display:flex;gap:7px;align-items:center;border-top:1px solid var(--line);padding-top:9px;flex-wrap:wrap}
+
+/* 看板 */
+.kanban{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.kcol{background:#F1ECE4;border-radius:var(--r);padding:10px;min-height:150px}
+.kcol h4{font-size:11.5px;font-weight:600;color:var(--coffee2);margin-bottom:9px;display:flex;justify-content:space-between}
+.kcol h4 em{font-style:normal;color:var(--muted);font-weight:400}
+.kcard{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 11px;margin-bottom:8px;box-shadow:0 1px 3px rgba(60,46,37,.05)}
+.kcard .t{font-size:12px;font-weight:600;color:var(--coffee);line-height:1.45}
+.kcard .m{font-size:10.5px;color:var(--sub);margin-top:4px}
+.kcard .f{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap}
+
+/* 阶段条 */
+.stages{display:flex;gap:3px;flex-wrap:wrap;margin:10px 0}
+.stage{font-size:10px;padding:4px 8px;border-radius:6px;background:var(--warm);color:var(--sub);white-space:nowrap}
+.stage.done{background:var(--sageSoft);color:var(--sage2)}
+.stage.cur{background:var(--coffee);color:#fff}
+
+/* 日历 */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .hd{font-size:10px;color:var(--muted);text-align:center;padding:4px 0}
+.cal .day{border:1px solid var(--line);border-radius:8px;min-height:64px;padding:5px 6px;background:var(--paper);font-size:10px;color:var(--sub)}
+.cal .day.out{background:#F6F2EB;color:var(--muted)}
+.cal .day.today{border-color:var(--sage);box-shadow:0 0 0 2px var(--sageSoft)}
+.cal .day .dn{font-family:Georgia,serif;font-size:12px;color:var(--coffee2)}
+.cal .ev{font-size:9.5px;border-radius:4px;padding:1px 4px;margin-top:3px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 表单 / 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(44,34,27,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--paper);border-radius:var(--r);width:min(640px,100%);max-height:86vh;overflow:auto;box-shadow:0 20px 60px rgba(44,34,27,.25)}
+.modal-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+.modal-h h3{font-size:14.5px;font-weight:600;color:var(--coffee);flex:1}
+.modal-b{padding:18px 20px}
+.modal-f{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11.5px;color:var(--sub);margin-bottom:5px}
+.field label b{color:var(--bad)}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--cream2);outline:none;font-size:12.5px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--sage);background:var(--paper)}
+.field textarea{min-height:76px;resize:vertical;line-height:1.7}
+.field .hint{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.6}
+.frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chk{display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:var(--sub);line-height:1.7}
+.chk input{margin-top:3px;accent-color:var(--sage)}
+
+.toast{position:fixed;right:22px;bottom:22px;background:var(--coffee);color:#F5EFE6;padding:11px 17px;border-radius:9px;font-size:12px;z-index:90;box-shadow:0 8px 26px rgba(44,34,27,.25);opacity:0;transform:translateY(8px);transition:.22s;pointer-events:none;max-width:340px;line-height:1.6}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.err{background:var(--bad)}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{padding:8px 14px;font-size:12px;color:var(--sub);border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--coffee)}
+.tab.active{color:var(--coffee);border-bottom-color:var(--sage);font-weight:600}
+
+.risk-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:9px;border:1px solid var(--line);margin-bottom:8px;background:var(--cream2)}
+.risk-item .ic{width:7px;height:7px;border-radius:50%;flex:0 0 7px;margin-top:6px}
+.risk-item .tx{flex:1;font-size:11.5px;color:var(--sub);line-height:1.7}
+.risk-item .tx b{color:var(--ink)}
+.prog{height:7px;background:var(--warm);border-radius:7px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;border-radius:7px;background:var(--sage)}
+.prog i.y{background:var(--warn)} .prog i.r{background:var(--bad)} .prog i.b{background:var(--info)}
+
+.mini{font-size:10.5px;color:var(--muted);line-height:1.75}
+.hr{height:1px;background:var(--line);margin:16px 0}
+.quote{background:var(--cream2);border:1px solid var(--line);border-radius:9px;padding:14px 16px;font-size:12px;line-height:1.9;color:var(--coffee2);white-space:pre-wrap;font-family:Georgia,"Songti SC",serif}
+.scroll-y{max-height:420px;overflow-y:auto}
+
+@media(max-width:1100px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g23,.g32{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+  .app{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:relative;flex:none}
+  .brand{padding:14px 16px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:0}
+  .brand .sub{display:none}
+  .nav{display:flex;overflow-x:auto;padding:0 10px 9px;gap:4px}
+  .nav-group{display:none}
+  .nav-item{width:auto;flex:0 0 auto;padding:8px 11px;margin:0}
+  .nav-item .tag{display:none}
+  .nav-item.active:before{display:none}
+  .side-foot{display:none}
+  .topbar{height:auto;min-height:56px;flex-wrap:wrap;padding:9px 14px;gap:8px}
+  .topbar .today{display:none}
+  .view{padding:16px 14px 50px}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .page-head h2{font-size:18px}
+  .kpi .val{font-size:22px}
+  .kanban{grid-template-columns:repeat(5,minmax(170px,1fr))}
+}
+@media print{.sidebar,.topbar,.banner,.btn{display:none!important}.view{padding:0}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><div class="dot"><i></i></div><div>
+        <h1>精品小店智能经营中心</h1>
+        <div class="sub">Boutique Store · Operations Hub</div>
+      </div></div>
+      <div class="side-foot" id="sideFoot"></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb"><b id="crumbTitle">经营驾驶舱</b> <span id="crumbTag"></span></div>
+      <div class="spacer"></div>
+      <span class="today" id="todayTxt"></span>
+      <button class="btn" onclick="openImport()">导入</button>
+      <button class="btn" onclick="openExport()">导出 / 备份</button>
+      <button class="btn" onclick="openSettings()">参数设置</button>
+      <button class="btn primary" onclick="manualSave()">保存</button>
+    </header>
+    <div id="banner"></div>
+    <div class="view" id="view"></div>
+  </main>
+</div>
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" style="display:none">
+
+<script>
+/* =====================================================================
+   精品小店智能经营中心 V1.3
+   单文件 / 全内联 / 零外链 / localStorage 持久化 / PC与移动端适配
+   ===================================================================== */
+'use strict';
+const VERSION = 'V1.4';
+const STORE_KEY = 'boutique_store_hub_v1';
+const ICONS = {
+  dash:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12M13 15h4M13 18h4"/>',
+  radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',
+  order:'<path d="M4 6h16M4 12h16M4 18h10"/><rect x="3" y="3" width="18" height="18" rx="2"/>',
+  goods:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+  gift:'<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M3 12h18M12 8v13M12 8S9 3 7 5s5 3 5 3zM12 8s3-5 5-3-5 3-5 3z"/>',
+  market:'<path d="M4 18V9M10 18V5M16 18v-6M22 18H2"/><path d="M2 18h20"/>',
+  cust:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M17 8h4M17 12h4"/>',
+  team:'<circle cx="8" cy="8" r="2.8"/><circle cx="17" cy="9" r="2.2"/><path d="M2 20c0-3.2 2.6-5.4 6-5.4s6 2.2 6 5.4M15 20c0-2.4 1-4 3.5-4"/>',
+  data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/>',
+  ai:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>'
+};
+const NAV = [
+  {g:'核心经营 · P0'},
+  {k:'dash',  n:'经营驾驶舱',           t:'P0', i:'dash'},
+  {k:'radar', n:'商业机会雷达',         t:'P0', i:'radar'},
+  {k:'order', n:'团购与定制订单',       t:'P0', i:'order'},
+  {k:'goods', n:'商品 · 库存 · 供应商', t:'P0', i:'goods'},
+  {g:'增长与运营 · P1 / P2'},
+  {k:'gift',  n:'礼赠产品与新品策划',   t:'P1', i:'gift'},
+  {k:'market',n:'品牌营销与内容运营',   t:'P1', i:'market'},
+  {k:'cust',  n:'客户关系与会员',       t:'P1', i:'cust'},
+  {k:'team',  n:'主理人协同与复盘',     t:'P2', i:'team'},
+  {g:'系统'},
+  {k:'ai',    n:'AI 运营任务中心',      t:'自动化', i:'ai'},
+  {k:'data',  n:'数据中心与指标口径',   t:'基础', i:'data'}
+];
+
+/* ---------------- 集合定义（统一数据中心） ---------------- */
+const SEG = ['咖啡饮品','伴手礼零售','个性礼盒','团购定制','粉丝活动','其他'];
+const CONFIRM = ['已确认','待核实','AI推测','示例占位'];
+const OPP_TYPE = ['演唱会/音乐节','明星应援/生日','展会/企业年会','高校毕业季','婚礼/庆典','品牌活动','其他批量礼赠'];
+const ORDER_STAGES = ['商机识别','客户沟通','需求确认','产品方案','成本测算','报价','预付款','采购','样品确认','批量制作','质量检查','交付','回款','利润复盘'];
+const ROLES = ['引流款','利润款','形象款','滞销款'];
+const PSTATUS = ['在售','试销','淘汰'];
+const CTYPE = ['零售会员','团购客户','商业伙伴'];
+const CHANNELS = ['小红书','微信朋友圈','社群','门店','企业直客','转介绍','其他'];
+
+const SCHEMA = {
+  settings:{label:'经营参数',single:true,fields:[
+    {k:'monthlyTarget',n:'月度营业额目标',t:'number',w:120},
+    {k:'targetProfit',n:'月度真实利润目标',t:'number',w:120},
+    {k:'cashReserve',n:'可用资金余额',t:'number',w:120},
+    {k:'currency',n:'币种',t:'select',o:['CNY'],w:70},
+    {k:'oppFeedUrl',n:'商机数据源URL',t:'text',w:260},
+    {k:'oppFeedAuto',n:'打开时自动拉取',t:'select',o:['否','是'],w:110},
+    {k:'oppFeedLast',n:'最近拉取时间',t:'text',w:170}
+  ]},
+  fixedCosts:{label:'月固定成本项',fields:[
+    {k:'name',n:'成本项目',t:'text',w:150,r:1},
+    {k:'amount',n:'月金额 (¥)',t:'number',w:110,r:1},
+    {k:'note',n:'口径说明',t:'text',w:220}
+  ]},
+  owners:{label:'主理人报酬参数',fields:[
+    {k:'name',n:'主理人',t:'text',w:110,r:1},
+    {k:'monthlySalary',n:'固定劳动报酬 (¥/月)',t:'number',w:140},
+    {k:'hourlyRate',n:'工时单价 (¥/h)',t:'number',w:110},
+    {k:'monthlyHours',n:'月投入工时 (h)',t:'number',w:120},
+    {k:'note',n:'说明',t:'text',w:180}
+  ]},
+  sales:{label:'销售流水',fields:[
+    {k:'date',n:'日期',t:'date',w:118,r:1},
+    {k:'segment',n:'业务板块',t:'select',o:SEG,w:110,r:1},
+    {k:'item',n:'商品 / 项目',t:'text',w:150},
+    {k:'qty',n:'数量',t:'number',w:70},
+    {k:'unitPrice',n:'单价 (¥)',t:'number',w:90},
+    {k:'revenue',n:'营业额 (¥)',t:'calc',w:105,calc:r=>num(r.qty)*num(r.unitPrice)},
+    {k:'cogs',n:'商品成本 (¥)',t:'number',w:100},
+    {k:'channel',n:'渠道',t:'select',o:CHANNELS,w:100},
+    {k:'productId',n:'关联商品ID',t:'text',w:110},
+    {k:'orderId',n:'关联订单ID',t:'text',w:110},
+    {k:'note',n:'备注',t:'text',w:150}
+  ]},
+  expenses:{label:'费用与成本流水',fields:[
+    {k:'date',n:'日期',t:'date',w:118,r:1},
+    {k:'type',n:'成本类型',t:'select',o:['固定','变动'],w:90,r:1},
+    {k:'category',n:'科目',t:'text',w:130},
+    {k:'amount',n:'金额 (¥)',t:'number',w:100,r:1},
+    {k:'note',n:'说明',t:'text',w:220}
+  ]},
+  products:{label:'商品档案与库存',fields:[
+    {k:'sku',n:'SKU',t:'text',w:100,r:1},
+    {k:'name',n:'商品名称',t:'text',w:150,r:1},
+    {k:'category',n:'分类',t:'text',w:100},
+    {k:'img',n:'图片',t:'image',w:52},
+    {k:'purchasePrice',n:'采购价 (¥)',t:'number',w:100},
+    {k:'sellPrice',n:'售价 (¥)',t:'number',w:95},
+    {k:'unitCost',n:'单位成本 (¥)',t:'number',w:105},
+    {k:'margin',n:'毛利率',t:'calc',w:85,calc:r=>pct(safeDiv(num(r.sellPrice)-num(r.unitCost),num(r.sellPrice)))},
+    {k:'stock',n:'库存数量',t:'number',w:85},
+    {k:'stockAmount',n:'库存金额 (¥)',t:'calc',w:105,calc:r=>money(num(r.stock)*num(r.unitCost))},
+    {k:'minStock',n:'安全库存',t:'number',w:85},
+    {k:'supplierId',n:'供应商ID',t:'text',w:95},
+    {k:'role',n:'商品角色',t:'select',o:ROLES,w:95},
+    {k:'status',n:'状态',t:'select',o:PSTATUS,w:85},
+    {k:'leadDays',n:'补货周期(天)',t:'number',w:100},
+    {k:'trialNote',n:'试销 / 淘汰说明',t:'text',w:170}
+  ]},
+  suppliers:{label:'供应商资源库',fields:[
+    {k:'name',n:'供应商名称',t:'text',w:150,r:1},
+    {k:'item',n:'可供商品',t:'text',w:140},
+    {k:'quotePrice',n:'报价 (¥)',t:'number',w:95},
+    {k:'moq',n:'起订量',t:'number',w:80},
+    {k:'leadDays',n:'交付周期(天)',t:'number',w:105},
+    {k:'quality',n:'质量评分(1-5)',t:'number',w:110},
+    {k:'custom',n:'定制能力',t:'select',o:['无','印刷','包装定制','开模','全套定制'],w:105},
+    {k:'contact',n:'联系方式',t:'text',w:130},
+    {k:'note',n:'备注',t:'text',w:160}
+  ]},
+  stockLogs:{label:'出入库记录',fields:[
+    {k:'date',n:'日期',t:'date',w:118,r:1},
+    {k:'productId',n:'商品ID',t:'text',w:110},
+    {k:'type',n:'类型',t:'select',o:['入库','出库','盘点'],w:85,r:1},
+    {k:'qty',n:'数量',t:'number',w:85},
+    {k:'unitCost',n:'单位成本 (¥)',t:'number',w:105},
+    {k:'amount',n:'金额 (¥)',t:'calc',w:100,calc:r=>money(num(r.qty)*num(r.unitCost))},
+    {k:'ref',n:'关联单据',t:'text',w:130}
+  ]},
+  opportunities:{label:'商业机会库',fields:[
+    {k:'name',n:'活动 / 机会名称',t:'text',w:180,r:1},
+    {k:'type',n:'机会类型',t:'select',o:OPP_TYPE,w:130},
+    {k:'date',n:'活动时间',t:'date',w:118},
+    {k:'place',n:'地点',t:'text',w:120},
+    {k:'confirm',n:'信息确认状态',t:'select',o:CONFIRM,w:120,r:1},
+    {k:'source',n:'信息来源',t:'text',w:140},
+    {k:'sourceUrl',n:'原文链接',t:'text',w:190},
+    {k:'client',n:'潜在目标客户',t:'text',w:140},
+    {k:'scenario',n:'需求场景',t:'text',w:160},
+    {k:'plan',n:'推荐产品方案',t:'text',w:170},
+    {k:'estQty',n:'预计数量(份)',t:'number',w:105},
+    {k:'estPrice',n:'预计单价(¥)',t:'number',w:105},
+    {k:'estCost',n:'预计单份成本(¥)',t:'number',w:120},
+    {k:'estProfit',n:'预计利润(¥)',t:'calc',w:110,calc:r=>money((num(r.estPrice)-num(r.estCost))*num(r.estQty))},
+    {k:'channel',n:'客户触达渠道',t:'text',w:130},
+    {k:'leadDays',n:'筹备周期(天)',t:'number',w:105},
+    {k:'risk',n:'风险',t:'text',w:170},
+    {k:'action',n:'下一步行动',t:'text',w:180},
+    {k:'stage',n:'跟进阶段',t:'select',o:['待评估','跟进中','已报价','已转化','已放弃'],w:100},
+    {k:'owner',n:'负责人',t:'text',w:90},
+    {k:'s1',n:'利润潜力(1-5)',t:'number',w:110},
+    {k:'s2',n:'订单规模(1-5)',t:'number',w:110},
+    {k:'s3',n:'客户可触达性(1-5)',t:'number',w:125},
+    {k:'s4',n:'品牌匹配度(1-5)',t:'number',w:120},
+    {k:'s5',n:'交付能力(1-5)',t:'number',w:110},
+    {k:'s6',n:'资金安全性(1-5)',t:'number',w:120},
+    {k:'score',n:'综合评分',t:'calc',w:90,calc:r=>scoreOf(r).toFixed(1)}
+  ]},
+  orders:{label:'团购与定制订单',fields:[
+    {k:'client',n:'客户 / 项目',t:'text',w:150,r:1},
+    {k:'oppId',n:'关联商机ID',t:'text',w:105},
+    {k:'contact',n:'联系人',t:'text',w:110},
+    {k:'budget',n:'客户预算(¥)',t:'number',w:110},
+    {k:'demand',n:'需求确认',t:'text',w:170},
+    {k:'scheme',n:'礼盒组合方案',t:'text',w:170},
+    {k:'qty',n:'数量(份)',t:'number',w:85,r:1},
+    {k:'unitPrice',n:'报价单价(¥)',t:'number',w:105},
+    {k:'unitCost',n:'单份成本(¥)',t:'number',w:105},
+    {k:'extraCost',n:'附加成本(¥)',t:'number',w:105},
+    {k:'revenue',n:'订单营业额(¥)',t:'calc',w:110,calc:r=>money(num(r.qty)*num(r.unitPrice))},
+    {k:'estProfit',n:'预估贡献利润(¥)',t:'calc',w:125,calc:r=>money(num(r.qty)*(num(r.unitPrice)-num(r.unitCost))-num(r.extraCost))},
+    {k:'estMargin',n:'预估利润率',t:'calc',w:100,calc:r=>pct(safeDiv(num(r.qty)*(num(r.unitPrice)-num(r.unitCost))-num(r.extraCost),num(r.qty)*num(r.unitPrice)))},
+    {k:'prepayRate',n:'预付款比例(%)',t:'number',w:120},
+    {k:'prepay',n:'已收预付款(¥)',t:'number',w:115},
+    {k:'purchaseBudget',n:'采购预算(¥)',t:'calc',w:110,calc:r=>money(num(r.qty)*num(r.unitCost)+num(r.extraCost))},
+    {k:'cashGap',n:'资金缺口(¥)',t:'calc',w:110,calc:r=>money(Math.max(0,num(r.qty)*num(r.unitCost)+num(r.extraCost)-num(r.prepay)))},
+    {k:'stage',n:'当前阶段',t:'select',o:ORDER_STAGES,w:110},
+    {k:'planDeliver',n:'计划交付日',t:'date',w:118},
+    {k:'actualDeliver',n:'实际交付日',t:'date',w:118},
+    {k:'actualRevenue',n:'实际回款(¥)',t:'number',w:110},
+    {k:'actualCost',n:'实际总成本(¥)',t:'number',w:115},
+    {k:'actualProfit',n:'实际利润(¥)',t:'calc',w:110,calc:r=>money(num(r.actualRevenue)-num(r.actualCost))},
+    {k:'gap',n:'预估/实际偏差(¥)',t:'calc',w:120,calc:r=>money((num(r.actualRevenue)-num(r.actualCost))-(num(r.qty)*(num(r.unitPrice)-num(r.unitCost))-num(r.extraCost)))},
+    {k:'owner',n:'主责人',t:'text',w:90},
+    {k:'note',n:'备注',t:'text',w:160}
+  ]},
+  giftSchemes:{label:'礼盒方案库',fields:[
+    {k:'name',n:'方案名称',t:'text',w:160,r:1},
+    {k:'concept',n:'设计理念',t:'text',w:200},
+    {k:'target',n:'目标客户 / 场景',t:'text',w:160},
+    {k:'items',n:'商品组合(现有SKU)',t:'text',w:190},
+    {k:'packaging',n:'包装搭配',t:'text',w:150},
+    {k:'visual',n:'视觉风格建议',t:'text',w:170},
+    {k:'qty',n:'基准数量(份)',t:'number',w:105},
+    {k:'cost',n:'单份成本(¥)',t:'number',w:105},
+    {k:'price',n:'建议售价(¥)',t:'number',w:105},
+    {k:'profit',n:'单份利润(¥)',t:'calc',w:105,calc:r=>money(num(r.price)-num(r.cost))},
+    {k:'feasible',n:'采购交付可行性',t:'select',o:['可行','需确认','不可行'],w:120},
+    {k:'compliance',n:'授权合规检查',t:'select',o:['不涉及','待授权','已授权','禁止使用'],w:120},
+    {k:'note',n:'备注',t:'text',w:160}
+  ]},
+  assets:{label:'设计素材与案例库',fields:[
+    {k:'name',n:'名称',t:'text',w:170,r:1},
+    {k:'type',n:'类型',t:'select',o:['设计素材','包装参考','视觉参考','历史成功案例','竞品案例'],w:120},
+    {k:'source',n:'来源',t:'text',w:150},
+    {k:'license',n:'授权状态',t:'select',o:['自有','已授权','待授权','禁止使用','不涉及'],w:105},
+    {k:'related',n:'关联方案 / 客户',t:'text',w:150},
+    {k:'tags',n:'主题 / 色系 / 场景',t:'text',w:170},
+    {k:'note',n:'备注',t:'textarea',w:200}
+  ]},
+  marketing:{label:'营销活动与内容',fields:[
+    {k:'date',n:'发布日期',t:'date',w:118,r:1},
+    {k:'channel',n:'渠道',t:'select',o:CHANNELS,w:105},
+    {k:'theme',n:'主题 / 热点',t:'text',w:150},
+    {k:'title',n:'标题',t:'text',w:190},
+    {k:'content',n:'正文 / 图文创意',t:'textarea',w:230},
+    {k:'cost',n:'投入(¥)',t:'number',w:90},
+    {k:'leads',n:'咨询量',t:'number',w:80},
+    {k:'deals',n:'成交额(¥)',t:'number',w:100},
+    {k:'profit',n:'实际利润(¥)',t:'number',w:105},
+    {k:'roi',n:'投产比',t:'calc',w:85,calc:r=>safeDiv(num(r.deals),num(r.cost)).toFixed(2)},
+    {k:'status',n:'状态',t:'select',o:['计划','待审核','已发布','已复盘'],w:95},
+    {k:'owner',n:'负责人',t:'text',w:90}
+  ]},
+  customers:{label:'客户与会员档案',fields:[
+    {k:'name',n:'客户称呼',t:'text',w:120},
+    {k:'consent',n:'已获信息授权',t:'select',o:['否','是'],w:110,r:1},
+    {k:'type',n:'客户类型',t:'select',o:CTYPE,w:105},
+    {k:'source',n:'来源渠道',t:'select',o:CHANNELS,w:105},
+    {k:'acqCost',n:'获客成本(¥)',t:'number',w:110},
+    {k:'contact',n:'联系方式',t:'text',w:130},
+    {k:'pref',n:'消费偏好',t:'text',w:160},
+    {k:'freq',n:'消费频次(次/月)',t:'number',w:120},
+    {k:'total',n:'累计消费(¥)',t:'number',w:105},
+    {k:'value',n:'客户价值(¥)',t:'calc',w:105,calc:r=>money(num(r.total)-num(r.acqCost))},
+    {k:'level',n:'分层',t:'select',o:['新客','常客','高价值','待激活'],w:95},
+    {k:'feedback',n:'历史反馈',t:'text',w:170},
+    {k:'followUp',n:'跟进提醒日期',t:'date',w:118},
+    {k:'note',n:'运营建议',t:'text',w:180}
+  ]},
+  tasks:{label:'待办与任务分工',fields:[
+    {k:'date',n:'日期',t:'date',w:118,r:1},
+    {k:'title',n:'事项',t:'text',w:200,r:1},
+    {k:'owner',n:'主理人',t:'text',w:100},
+    {k:'module',n:'关联模块',t:'select',o:['采购','订单','营销','活动','商品','财务','其他'],w:100},
+    {k:'priority',n:'优先级',t:'select',o:['高','中','低'],w:80},
+    {k:'due',n:'截止日',t:'date',w:118},
+    {k:'status',n:'状态',t:'select',o:['待办','进行中','已完成','已取消'],w:95},
+    {k:'note',n:'备注',t:'text',w:170}
+  ]},
+  reviews:{label:'经营复盘记录',fields:[
+    {k:'period',n:'周期',t:'text',w:110,r:1},
+    {k:'type',n:'类型',t:'select',o:['周复盘','月复盘','专题复盘'],w:100},
+    {k:'revenue',n:'营业额(¥)',t:'number',w:105},
+    {k:'profit',n:'真实利润(¥)',t:'number',w:110},
+    {k:'summary',n:'结论',t:'textarea',w:220},
+    {k:'issues',n:'经营问题',t:'textarea',w:200},
+    {k:'actions',n:'改善措施与跟踪',t:'textarea',w:220},
+    {k:'hours',n:'主理人工时(h)',t:'number',w:110},
+    {k:'hourYield',n:'工时收益(¥/h)',t:'calc',w:115,calc:r=>money(safeDiv(num(r.profit),num(r.hours)))}
+  ]}
+};
+
+/* ---------------- 基础工具 ---------------- */
+const $ = s=>document.querySelector(s);
+const uid = ()=>'R'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
+const num = v=>{const n=parseFloat(String(v??'').replace(/[,¥%\s]/g,''));return isNaN(n)?0:n;};
+const money = n=>(Math.round(num(n)*100)/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money0 = n=>Math.round(num(n)).toLocaleString('zh-CN');
+const pct = n=>(num(n)*100).toFixed(1)+'%';
+const safeDiv = (a,b)=>num(b)===0?0:num(a)/num(b);
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dstr = d=>{
+  if(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}/.test(d))return d.slice(0,10);
+  const x=(d instanceof Date)?d:new Date(d);if(isNaN(x.getTime()))return '';
+  return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+};
+const todayStr = ()=>dstr(new Date());
+const inRange = (d,a,b)=>{if(!d)return false;return d>=a&&d<=b;};
+const monthRange = ()=>{const d=new Date();const y=d.getFullYear(),m=d.getMonth();return{a:`${y}-${String(m+1).padStart(2,'0')}-01`,b:dstr(new Date(y,m+1,0))};};
+const lastMonthRange = ()=>{const d=new Date();const y=d.getFullYear(),m=d.getMonth()-1;return{a:`${y+(m<0?-1:0)}-${String((m+12)%12+1).padStart(2,'0')}-01`,b:dstr(new Date(y,m+1,0))};};
+const weekRange = ()=>{const d=new Date();const day=(d.getDay()+6)%7;const s=new Date(d);s.setDate(d.getDate()-day);const e=new Date(s);e.setDate(s.getDate()+6);return{a:dstr(s),b:dstr(e)};};
+const daysInMonth = ()=>new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+const elapsedDays = ()=>new Date().getDate();
+const sum = (arr,f)=>arr.reduce((s,x)=>s+num(f(x)),0);
+const byDateDesc = (a,b)=>String(b.date||'').localeCompare(String(a.date||''));
+
+function defaultDB(){
+  return {
+    meta:{version:VERSION,schema:1,storeName:'镇江·精品小店',owners:['主理人A','主理人B'],demoMode:false,feedSeedV13:false,updatedAt:''},
+    settings:{monthlyTarget:'',targetProfit:'',cashReserve:'',currency:'CNY',oppFeedUrl:'https://shop-opportunity-feed.app.workbuddy.host/opp-feed.json?sharecode=W37WHXD6HK',oppFeedAuto:'是',oppFeedLast:''},
+    fixedCosts:[],owners:[],sales:[],expenses:[],products:[],suppliers:[],stockLogs:[],
+    opportunities:[],orders:[],giftSchemes:[],assets:[],marketing:[],customers:[],tasks:[],reviews:[]
+  };
+}
+const FEED_SEED=[{"name":"新年圆舞曲·传世名曲经典跨年音乐会（镇江站）","type":"演唱会/音乐节","date":"2026-12-31","place":"镇江市漫书城5楼音乐厅（中山东路254号）","confirm":"待核实","source":"东方演出网","sourceUrl":"https://www.df962388.com/yanchu/450989.html","client":"演出观众 / 活动主办方（客户类型）","scenario":"跨年观演人群伴手礼与主题咖啡快闪","plan":"挂耳咖啡 + 定制丝带 + 节日卡；使用现有 SKU 组合","estQty":80,"estPrice":68,"estCost":38,"channel":"社群 / 门店","leadDays":20,"risk":"票务聚合站信息，活动细节须以官方售票页复核；数量与成本为估算；未涉及肖像使用。","action":"核查官方公告与主办方联系方式；确认场馆周边设点或寄售可行性。","stage":"待评估","s1":4,"s2":3,"s3":4,"s4":4,"s5":4,"s6":4},{"name":"《爱乐之城》浪漫电影金曲经典音乐会（丹阳站）","type":"演唱会/音乐节","date":"2027-01-16","place":"保利万和小剧场-丹阳吾悦店","confirm":"待核实","source":"东方演出网","sourceUrl":"https://www.df962388.com/yanchu/454024.html","client":"演出观众 / 活动主办方（客户类型）","scenario":"电影金曲主题咖啡与伴手礼","plan":"咖啡豆 + 明信片套装；仅用通用金曲主题文案","estQty":60,"estPrice":78,"estCost":42,"channel":"门店 / 社群","leadDays":25,"risk":"票务聚合站信息，须核实官方售票页；电影名称与曲目权益归属未明，不得直接使用官方标识或角色形象；数量为估算。","action":"核实主办方与授权边界，先以通用主题文案沟通。","stage":"待评估","s1":4,"s2":3,"s3":3,"s4":4,"s5":4,"s6":4},{"name":"王源巡演跨年场 / 新年场应援伴手礼线索（地点待核实）","type":"明星应援/生日","date":"2026-12-31","place":"报道未明确场次城市，须核实","confirm":"待核实","source":"北青网娱乐","sourceUrl":"https://ent.ynet.com/2026/11/09/4059484t1254.html","client":"粉丝社群（客户类型，非具体客户）","scenario":"粉丝应援伴手礼","plan":"明信片 + 定制丝带 + 咖啡小包组合","estQty":200,"estPrice":88,"estCost":45,"channel":"社群 / 小红书","leadDays":20,"risk":"报道仅说明巡演将迎跨年场与新年场，未明确是否为镇江场；涉及明星肖像、姓名、官方标识，未取得授权不得使用；数量与成本为估算，AI评分需人工复核。","action":"核实场次城市与官方应援规则；取得授权后再设计主题物料。","stage":"待评估","s1":5,"s2":5,"s3":2,"s4":4,"s5":3,"s6":3},{"name":"第十二届钙钛矿叠层光伏技术创新与产业发展大会","type":"展会/企业年会","date":"2026-12-28","place":"江苏镇江·明都大饭店","confirm":"待核实","source":"金股讯","sourceUrl":"https://jinguxun.com/article/news/11053701","client":"参会企业行政 / 会议主办方（客户类型）","scenario":"会议伴手礼、欢迎晚宴礼赠、企业展区赠品","plan":"挂耳咖啡 + 手冲滤杯套装 + 定制丝带","estQty":150,"estPrice":118,"estCost":68,"channel":"企业直客","leadDays":18,"risk":"会议信息来自行业媒体，须核实主办方与采购联系人；数量为估算；不得虚构具体客户名称。","action":"核查大会官网或公众号，确认礼品采购与赞助权益入口。","stage":"待评估","s1":5,"s2":5,"s3":3,"s4":5,"s5":4,"s6":4},{"name":"岭南两千年——南越国宫署遗址考古成果展（镇江博物馆）","type":"品牌活动","date":"2026-11-07","place":"镇江博物馆6号楼临展厅","confirm":"待核实","source":"搜狐娱乐·2026年12月展讯","sourceUrl":"https://yule.sohu.com/a/1109443987_121106832","client":"观展人群 / 博物馆文创渠道（客户类型）","scenario":"观展伴手礼与展览主题饮品","plan":"明信片套装 + 挂耳咖啡；视觉风格须符合展方规范","estQty":60,"estPrice":48,"estCost":26,"channel":"门店 / 小红书","leadDays":10,"risk":"展讯为媒体汇总，展览时间与文创合作政策须向馆方核实；不擅自使用展品图像；数量为估算。","action":"联系镇江博物馆文创部门确认合作边界与可售渠道。","stage":"待评估","s1":3,"s2":3,"s3":3,"s4":4,"s5":4,"s6":5},{"name":"九曲黄河 马背长歌——鄂尔多斯草原文物精品展（镇江博物馆）","type":"品牌活动","date":"2026-09-30","place":"镇江博物馆8号楼负一楼临展厅","confirm":"待核实","source":"搜狐娱乐·2026年12月展讯","sourceUrl":"https://yule.sohu.com/a/1109443987_121106832","client":"观展人群 / 馆方文创（客户类型）","scenario":"草原文物主题伴手礼","plan":"香氛蜡烛 + 明信片套装；不直接使用文物图像","estQty":50,"estPrice":58,"estCost":32,"channel":"门店 / 社群","leadDays":12,"risk":"展讯为媒体汇总，须核实馆方授权政策；不得使用文物图像；数量为估算。","action":"与馆方确认文创合作与视觉规范。","stage":"待评估","s1":3,"s2":3,"s3":3,"s4":4,"s5":4,"s6":5},{"name":"回瞻——宋玉麟油画、水粉画艺术作品展（镇江美术馆西津渡展厅）","type":"品牌活动","date":"2026-11-17","place":"镇江市美术馆西津渡展厅（迎江路43号）","confirm":"待核实","source":"搜狐娱乐·2026年12月展讯","sourceUrl":"https://yule.sohu.com/a/1109443987_121106832","client":"观展人群 / 美术馆文创（客户类型）","scenario":"艺术主题伴手礼与咖啡","plan":"明信片套装 + 挂耳咖啡；作品图像须授权后使用","estQty":40,"estPrice":58,"estCost":32,"channel":"门店 / 小红书","leadDays":10,"risk":"展讯来源为媒体汇总；作品受著作权保护，未授权不得复制；数量为估算。","action":"核实展期与馆方合作规则。","stage":"待评估","s1":3,"s2":2,"s3":3,"s4":4,"s5":4,"s6":5},{"name":"2027届高校毕业季礼赠需求（基于已公开校园招聘活动，AI推测）","type":"高校毕业季","date":"","place":"镇江（推测）","confirm":"AI推测","source":"镇江教育信息网 / 江苏科技大学学生处","sourceUrl":"https://www.zje.net.cn/allStation/zjsjyj/www_zje_net_cn/content.jsp?articleId=a6584cc2432841519099c2d81e8153cc&websiteColumnIds=www_zje_net_cn_16","client":"高校 / 学生组织（客户类型）","scenario":"毕业纪念礼、同学聚会伴手礼","plan":"明信片套装 + 咖啡礼盒组合","estQty":120,"estPrice":68,"estCost":38,"channel":"社群 / 小红书","leadDays":30,"risk":"AI推测需求，非已确认活动；已公开信息为2026年11月校园招聘活动，不能据此断言毕业季时间与规模；数量为估算。","action":"持续跟踪各高校2027届毕业季官方安排，仅对有原文链接的信息升级状态。","stage":"待评估","s1":4,"s2":4,"s3":3,"s4":5,"s5":4,"s6":4},{"name":"谭咏麟南京演唱会（2027年1月23、24日）","type":"演唱会/音乐节","date":"2027-01-23","place":"南京梦之蓝青奥体育公园体育馆","confirm":"待核实","source":"新浪·秦淮发布","sourceUrl":"https://www.sina.cn/news/detail/5366292602425896.html","client":"跨城观演人群 / 粉丝社群（客户类型）","scenario":"跨城观演伴手礼","plan":"挂耳咖啡 + 定制丝带；不使用艺人肖像与名称","estQty":120,"estPrice":78,"estCost":42,"channel":"小红书 / 社群","leadDays":35,"risk":"来源为政务微博转发，具体场次以官方售票页为准；涉及艺人姓名与肖像，未授权不得使用；数量为估算。","action":"核实官方票务信息；无授权时仅提供通用主题礼盒。","stage":"待评估","s1":4,"s2":4,"s3":3,"s4":4,"s5":4,"s6":4},{"name":"「无尽」国风演唱会·南京新春音乐盛典站","type":"演唱会/音乐节","date":"2027-01-09","place":"乐动力江宁国际电竞中心（南京江宁）","confirm":"待核实","source":"大河票务网","sourceUrl":"https://www.dahepiao.com/yanchupiaowu1/ych/20261118551935.html","client":"国风音乐受众 / 粉丝社群（客户类型）","scenario":"国风主题伴手礼与热饮","plan":"花茶礼盒 + 麻布袋；国风仅为风格建议，不复制官方物料","estQty":100,"estPrice":88,"estCost":48,"channel":"小红书 / 社群","leadDays":28,"risk":"票务平台预售信息，须以官方公告为准；涉及演出名称与艺人形象，未授权不得使用；数量为估算。","action":"核实主办方与授权边界，准备通用国风礼盒方案。","stage":"待评估","s1":4,"s2":4,"s3":3,"s4":4,"s5":4,"s6":4},{"name":"风华正茂·金陵清音 2027 音乐会（南京站）","type":"演唱会/音乐节","date":"2027-01-23","place":"南京太阳宫剧场","confirm":"待核实","source":"大河票务网","sourceUrl":"https://www.dahepiao.com/yanchupiaowu1/ych/20261125552207.html","client":"国风音乐受众 / 粉丝社群（客户类型）","scenario":"戏腔国风主题伴手礼","plan":"花茶礼盒 + 明信片套装；不复制官方视觉物料","estQty":80,"estPrice":68,"estCost":38,"channel":"小红书 / 社群","leadDays":30,"risk":"票务平台预售信息，须以官方公告为准；涉及艺人姓名与肖像，未授权不得使用；数量为估算。","action":"核实主办方与授权边界，准备通用主题礼盒方案。","stage":"待评估","s1":3,"s2":3,"s3":3,"s4":4,"s5":4,"s6":4}];
+let DB = loadDB();
+let state = {module:'dash',tab:{},filter:{},period:'month',demoLoaded:false};
+
+function loadDB(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);
+    if(!raw)return defaultDB();
+    const d=JSON.parse(raw);
+    const base=defaultDB();
+    for(const k in base){if(d[k]===undefined)d[k]=base[k];}
+    d.meta=Object.assign({},base.meta,d.meta||{});
+    d.settings=Object.assign({},base.settings,d.settings||{});
+    return d;
+  }catch(e){console.warn('读取本地数据失败',e);return defaultDB();}
+}
+function saveDB(silent){
+  DB.meta.updatedAt=new Date().toLocaleString('zh-CN',{hour12:false});
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(DB));if(!silent)toast('已保存到本机浏览器');}
+  catch(e){toast('保存失败：本地存储空间不足，请删除大尺寸商品图片或导出备份后清理','err');}
+  renderSideFoot();
+}
+function manualSave(){saveDB(false);}
+function commit(fn){fn();saveDB(true);render();}
+function toast(msg,type){
+  const t=$('#toast');t.textContent=msg;t.className='toast show'+(type==='err'?' err':'');
+  clearTimeout(t._tm);t._tm=setTimeout(()=>t.className='toast',2600);
+}
+function confirmBox(title,msg,onOk){
+  $('#modalRoot').innerHTML=`<div class="mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(420px,100%)">
+    <div class="modal-h"><h3>${esc(title)}</h3></div>
+    <div class="modal-b"><div style="font-size:12.5px;line-height:1.85;color:var(--sub)">${msg}</div></div>
+    <div class="modal-f"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" id="okBtn">确认</button></div></div></div>`;
+  $('#okBtn').onclick=()=>{closeModal();onOk();};
+}
+function closeModal(){$('#modalRoot').innerHTML='';}
+function download(name,content,type){
+  const blob=new Blob(['\ufeff'+content],{type:type||'text/plain;charset=utf-8'});
+  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1500);
+}
+
+/* ---------------- 计算引擎（指标口径见数据中心页） ---------------- */
+function scoreOf(r){
+  const W=[.25,.20,.15,.15,.15,.10];
+  const s=[1,2,3,4,5,6].map(i=>Math.max(0,Math.min(5,num(r['s'+i]))));
+  return s.reduce((a,v,i)=>a+v*W[i],0)/5*100;
+}
+function stats(range){
+  const a=range.a,b=range.b;
+  const sales=(DB.sales||[]).filter(r=>inRange(r.date,a,b));
+  const exps=(DB.expenses||[]).filter(r=>inRange(r.date,a,b));
+  const revenue=sum(sales,r=>r.revenue||num(r.qty)*num(r.unitPrice));
+  const cogs=sum(sales,r=>r.cogs);
+  const varExp=sum(exps.filter(r=>r.type==='变动'),r=>r.amount);
+  const fixedFlow=sum(exps.filter(r=>r.type==='固定'),r=>r.amount);
+  const fixedSetting=sum(DB.fixedCosts||[],r=>r.amount);
+  const fixed=fixedFlow+fixedSetting;
+  const ownerPay=sum(DB.owners||[],r=>num(r.monthlySalary)+num(r.hourlyRate)*num(r.monthlyHours));
+  const contribution=revenue-cogs-varExp;
+  const cr=safeDiv(contribution,revenue);
+  const profitBefore=contribution-fixed;
+  const profitAfter=profitBefore-ownerPay;
+  const be1=cr>0?fixed/cr:0;
+  const be2=cr>0?(fixed+ownerPay)/cr:0;
+  const target=num(DB.settings.monthlyTarget);
+  const forecast=elapsedDays()>0?revenue/elapsedDays()*daysInMonth():0;
+  const segMap={};
+  sales.forEach(r=>{const s=r.segment||'其他';if(!segMap[s])segMap[s]={revenue:0,cogs:0};segMap[s].revenue+=num(r.revenue||num(r.qty)*num(r.unitPrice));segMap[s].cogs+=num(r.cogs);});
+  return {a,b,sales,exps,revenue,cogs,varExp,fixedFlow,fixedSetting,fixed,ownerPay,contribution,cr,
+    profitBefore,profitAfter,be1,be2,target,targetRate:target>0?revenue/target:0,forecast,segMap,
+    cash:num(DB.settings.cashReserve)};
+}
+function seriesByDay(range){
+  const out=[];let cur=new Date(range.a+'T00:00:00');const end=new Date(range.b+'T00:00:00');
+  while(cur<=end&&out.length<70){const ds=dstr(cur);
+    const ss=(DB.sales||[]).filter(r=>r.date===ds);
+    const rev=sum(ss,r=>r.revenue||num(r.qty)*num(r.unitPrice));
+    const cg=sum(ss,r=>r.cogs);
+    const vp=sum((DB.expenses||[]).filter(r=>r.date===ds&&r.type==='变动'),r=>r.amount);
+    out.push({d:ds,revenue:rev,profit:rev-cg-vp});cur.setDate(cur.getDate()+1);}
+  return out;
+}
+function inventoryStats(){
+  const ps=DB.products||[];
+  const amount=sum(ps,r=>num(r.stock)*num(r.unitCost));
+  const m=monthRange();const s=stats(m);
+  const monthlyCogs=s.cogs||1;
+  const turnover=monthlyCogs>0?monthlyCogs/(amount||1):0;
+  const slow=ps.filter(p=>num(p.stock)>0&&num(p.stock)>=num(p.minStock)&&num(p.minStock)>0);
+  const low=ps.filter(p=>num(p.stock)<num(p.minStock)&&num(p.minStock)>0);
+  return {amount,turnover,slow,low,count:ps.length};
+}
+
+/* ---------------- 通用可编辑表格组件 ---------------- */
+function colVal(r,c,coll){
+  if(coll==='customers'&&c.k==='contact'&&r.consent!=='是'){
+    return '<span class="chip r" title="未获得信息授权，系统不显示也不记录联系方式">未授权 · 不记录</span>';
+  }
+  if(c.t==='calc'){const v=c.calc?c.calc(r):'';return `<span class="ro">${esc(v)}</span>`;}
+  if(c.t==='image'){
+    return r[c.k]?`<img class="thumb" src="${esc(r[c.k])}" onclick="openImg('${r.id}','${c.k}')" title="点击更换">`
+      :`<button class="imgbtn" onclick="openImg('${r.id}','${c.k}')">上传</button>`;
+  }
+  const v=r[c.k]??'';
+  if(c.t==='select'){
+    const o=(typeof c.o==='function'?c.o():c.o)||[];
+    return `<select class="ci" data-col="${c.k}" data-id="${r.id}">${o.map(x=>`<option value="${esc(x)}" ${String(v)===String(x)?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
+  }
+  if(c.t==='textarea'){
+    return `<textarea class="ci" data-col="${c.k}" data-id="${r.id}" rows="1" style="min-width:${c.w||140}px;resize:vertical">${esc(v)}</textarea>`;
+  }
+  const tp=c.t==='number'?'number':c.t==='date'?'date':'text';
+  const step=c.t==='number'?' step="any"':'';
+  const style=`min-width:${Math.min(c.w||100,260)}px`+(c.t==='number'?'':'');
+  return `<input class="ci" type="${tp}"${step} data-col="${c.k}" data-id="${r.id}" value="${esc(v)}" style="${style}">`;
+}
+function tableHTML(coll,opts){
+  opts=opts||{};
+  const cfg=SCHEMA[coll];const cols=cfg.fields.filter(c=>!(opts.hide||[]).includes(c.k));
+  let rows=(DB[coll]||[]).slice();
+  const fk='t_'+coll;const q=(state.filter[fk]||'').trim().toLowerCase();
+  if(q)rows=rows.filter(r=>cols.some(c=>String(r[c.k]??'').toLowerCase().includes(q)));
+  if(opts.filterFn)rows=rows.filter(opts.filterFn);
+  if(opts.sortFn)rows.sort(opts.sortFn);
+  const demoCnt=rows.filter(r=>r.demo).length;
+  const h=`<div class="tbl-wrap">
+    <div class="tbl-tools">
+      <span style="font-size:11.5px;color:var(--coffee);font-weight:600">${esc(opts.title||cfg.label)}</span>
+      <span class="chip n">${rows.length} 条</span>
+      ${demoCnt?`<span class="chip demo">含 ${demoCnt} 条示例数据</span>`:''}
+      <div class="spacer"></div>
+      <input placeholder="搜索本表…" value="${esc(state.filter[fk]||'')}" oninput="state.filter['${fk}']=this.value;refreshTable('${coll}')" data-tfilter="${coll}">
+      ${(opts.tools||'')}
+      <button class="btn sm" onclick="csvExport('${coll}')">导出CSV</button>
+      <button class="btn sm sage" onclick="addRow('${coll}')">+ 新增</button>
+    </div>
+    <div id="tw_${coll}"><table><thead><tr>${cols.map(c=>`<th style="min-width:${c.w||90}px">${esc(c.n)}${c.r?' <span style="color:#D9A99A">*</span>':''}</th>`).join('')}<th style="width:44px">操作</th></tr></thead>
+    <tbody>${rows.length?rows.map(r=>`<tr>${cols.map(c=>`<td>${colVal(r,c,coll)}</td>`).join('')}
+      <td><button class="del" onclick="delRow('${coll}','${r.id}')" title="删除">删除</button>
+      ${r.demo?'<div class="chip demo" style="margin-top:3px;font-size:9px">示例</div>':''}</td></tr>`).join('')
+      :`<tr><td colspan="${cols.length+1}"><div class="empty"><b>本表暂无数据</b><br>点击「+ 新增」录入，或在顶部「导入」中使用 CSV / Excel 粘贴导入。<br>所有字段均可直接点击编辑，修改后自动保存到本机。</div></td></tr>`}</tbody></table></div>
+    <div class="tbl-foot">${esc(opts.foot||'编辑单元格后自动保存；计算列由系统按指标口径生成，不可直接修改。')}</div>
+  </div>`;
+  return h;
+}
+function refreshTable(coll){
+  // 只重绘表格体，保留搜索框焦点
+  const cfg=SCHEMA[coll];const cols=cfg.fields;
+  let rows=(DB[coll]||[]).slice();
+  const fk='t_'+coll;const q=(state.filter[fk]||'').trim().toLowerCase();
+  if(q)rows=rows.filter(r=>cols.some(c=>String(r[c.k]??'').toLowerCase().includes(q)));
+  const tw=document.getElementById('tw_'+coll);if(!tw)return;
+  tw.innerHTML=`<table><thead><tr>${cols.map(c=>`<th style="min-width:${c.w||90}px">${esc(c.n)}${c.r?' <span style="color:#D9A99A">*</span>':''}</th>`).join('')}<th style="width:44px">操作</th></tr></thead>
+    <tbody>${rows.length?rows.map(r=>`<tr>${cols.map(c=>`<td>${colVal(r,c,coll)}</td>`).join('')}
+    <td><button class="del" onclick="delRow('${coll}','${r.id}')">删除</button>${r.demo?'<div class="chip demo" style="margin-top:3px;font-size:9px">示例</div>':''}</td></tr>`).join('')
+    :`<tr><td colspan="${cols.length+1}"><div class="empty"><b>本表暂无数据</b><br>点击「+ 新增」录入。</div></td></tr>`}</tbody></table>`;
+}
+function addRow(coll,defaults){
+  const cfg=SCHEMA[coll];
+  const r=Object.assign({id:uid()},defaults||{});
+  cfg.fields.forEach(c=>{if(r[c.k]===undefined&&c.t!=='calc'&&c.t!=='image'){
+    r[c.k]=c.t==='select'?((typeof c.o==='function'?c.o():c.o)||[''])[0]:c.t==='date'?todayStr():'';
+  }});
+  if(!DB[coll])DB[coll]=[];
+  DB[coll].unshift(r);saveDB(true);render();toast('已新增一条记录，请填写字段');
+}
+function delRow(coll,id){
+  confirmBox('删除确认','该记录将从本机数据中心永久删除，且无法撤销。<br>建议先通过「导出 / 备份」保存一份 JSON 备份。',()=>{
+    DB[coll]=(DB[coll]||[]).filter(r=>r.id!==id);commit(()=>{});toast('记录已删除');
+  });
+}
+function updateCell(coll,id,key,val){
+  const r=(DB[coll]||[]).find(x=>x.id===id);if(!r)return;
+  const c=SCHEMA[coll].fields.find(x=>x.k===key);
+  r[key]=(c&&c.t==='number')?num(val):String(val);
+  saveDB(true);
+  // 局部刷新计算列所在行，避免整页重绘导致失焦
+  const tr=document.querySelector(`[data-id="${id}"][data-col="${key}"]`)?.closest('tr');
+  if(tr){
+    tr.querySelectorAll('td').forEach((td,i)=>{
+      const cc=SCHEMA[coll].fields.filter(x=>!(window.__hiddenCols||[]).includes(x.k))[i];
+      if(cc&&cc.t==='calc'&&cc.calc){td.innerHTML=`<span class="ro">${esc(cc.calc(r))}</span>`;}
+    });
+  }
+  if(window.__onCellChange)window.__onCellChange(coll,id,key);
+}
+function openImg(id,key){
+  const fi=$('#fileInput');fi.value='';fi.accept='image/*';
+  fi.onchange=()=>{const f=fi.files[0];if(!f)return;
+    const rd=new FileReader();rd.onload=()=>{
+      const img=new Image();img.onload=()=>{
+        const max=320,sc=Math.min(1,max/Math.max(img.width,img.height));
+        const cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        const data=cv.toDataURL('image/jpeg',.72);
+        const r=DB.products.find(x=>x.id===id);if(r){r[key]=data;saveDB(true);render();toast('图片已压缩保存（最长边 320px）');}
+      };img.src=rd.result;
+    };rd.readAsDataURL(f);
+  };fi.click();
+}
+
+/* ---------------- 原生 Canvas 图表（零外链） ---------------- */
+function setupCanvas(cv){
+  const dpr=window.devicePixelRatio||1;const w=cv.clientWidth||600,h=cv.clientHeight||200;
+  cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,w,h);return{g,w,h};
+}
+function niceMax(v){if(v<=0)return 10;const e=Math.pow(10,Math.floor(Math.log10(v)));const n=v/e;const m=n<=1?1:n<=2?2:n<=5?5:10;return m*e;}
+function drawLine(id,labels,series,opt){
+  const cv=document.getElementById(id);if(!cv)return;
+  const {g,w,h}=setupCanvas(cv);opt=opt||{};
+  const pl=44,pr=12,pt=14,pb=24,cw=w-pl-pr,ch=h-pt-pb;
+  let mx=0;series.forEach(s=>s.data.forEach(v=>mx=Math.max(mx,num(v))));mx=niceMax(mx*1.1);
+  g.strokeStyle='#EDE7DE';g.lineWidth=1;g.font='10px sans-serif';g.fillStyle='#9B9083';
+  for(let i=0;i<=4;i++){const y=pt+ch*i/4;g.beginPath();g.moveTo(pl,y);g.lineTo(w-pr,y);g.stroke();
+    g.textAlign='right';g.fillText(money0(mx*(4-i)/4),pl-6,y+3);}
+  const step=labels.length>1?cw/(labels.length-1):cw;
+  const gap=Math.max(1,Math.ceil(labels.length/8));
+  labels.forEach((l,i)=>{if(i%gap!==0&&i!==labels.length-1)return;
+    g.textAlign='center';g.fillText(String(l).slice(5),pl+i*step,pt+ch+16);});
+  series.forEach(s=>{
+    g.strokeStyle=s.color;g.lineWidth=2;g.beginPath();
+    s.data.forEach((v,i)=>{const x=pl+i*step,y=pt+ch-num(v)/mx*ch;i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();
+    if(opt.fill!==false&&s.fill){g.lineTo(pl+(s.data.length-1)*step,pt+ch);g.lineTo(pl,pt+ch);g.closePath();g.fillStyle=s.fill;g.fill();}
+    g.fillStyle=s.color;s.data.forEach((v,i)=>{const x=pl+i*step,y=pt+ch-num(v)/mx*ch;g.beginPath();g.arc(x,y,2.2,0,7);g.fill();});
+  });
+}
+function drawBars(id,labels,data,colors){
+  const cv=document.getElementById(id);if(!cv)return;const{g,w,h}=setupCanvas(cv);
+  const pl=44,pr=12,pt=12,pb=26,cw=w-pl-pr,ch=h-pt-pb;
+  const mx=niceMax(Math.max(...data.map(num),1)*1.15);
+  g.strokeStyle='#EDE7DE';g.lineWidth=1;g.font='10px sans-serif';g.fillStyle='#9B9083';
+  for(let i=0;i<=4;i++){const y=pt+ch*i/4;g.beginPath();g.moveTo(pl,y);g.lineTo(w-pr,y);g.stroke();g.textAlign='right';g.fillText(money0(mx*(4-i)/4),pl-6,y+3);}
+  const bw=Math.min(42,cw/data.length*.6),gap=cw/data.length;
+  data.forEach((v,i)=>{const x=pl+i*gap+(gap-bw)/2,bh=num(v)/mx*ch,y=pt+ch-bh;
+    g.fillStyle=(colors&&colors[i])||'#8B9D83';g.fillRect(x,y,bw,bh);
+    g.fillStyle='#6E6459';g.textAlign='center';g.fillText(String(labels[i]).slice(0,7),pl+i*gap+gap/2,pt+ch+16);
+    g.fillStyle='#3C2E25';g.font='bold 10px sans-serif';g.fillText(money0(v),pl+i*gap+gap/2,y-4);g.font='10px sans-serif';});
+}
+function drawDonut(id,items){
+  const cv=document.getElementById(id);if(!cv)return;const{g,w,h}=setupCanvas(cv);
+  const cx=w*.34,cy=h/2,R=Math.min(h/2-12,78),r=R*.58;
+  const tot=items.reduce((s,x)=>s+Math.max(0,num(x.v)),0);
+  let a=-Math.PI/2;
+  const palette=['#8B9D83','#6E8365','#C1A77B','#A98C6A','#557792','#B88235','#7C6655'];
+  items.forEach((it,i)=>{const v=Math.max(0,num(it.v)),ang=tot>0?v/tot*Math.PI*2:0;
+    g.beginPath();g.arc(cx,cy,R,a,a+ang);g.arc(cx,cy,r,a+ang,a,true);g.closePath();
+    g.fillStyle=palette[i%palette.length];g.fill();a+=ang;});
+  g.fillStyle='#3C2E25';g.font='bold 15px Georgia,serif';g.textAlign='center';g.fillText(money0(tot),cx,cy-2);
+  g.font='10px sans-serif';g.fillStyle='#9B9083';g.fillText('合计 ¥',cx,cy+14);
+  const lx=w*.64;let ly=Math.max(18,cy-items.length*11);
+  items.forEach((it,i)=>{g.fillStyle=palette[i%palette.length];g.fillRect(lx,ly-8,9,9);
+    g.fillStyle='#6E6459';g.font='10.5px sans-serif';g.textAlign='left';
+    g.fillText(`${String(it.n).slice(0,8)}  ${tot>0?(num(it.v)/tot*100).toFixed(0):0}%`,lx+15,ly);ly+=20;});
+}
+
+/* ---------------- 导入 / 导出 ---------------- */
+function openImport(){
+  $('#modalRoot').innerHTML=`<div class="mask" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <div class="modal-h"><h3>数据导入</h3><button class="btn sm" onclick="closeModal()">关闭</button></div>
+    <div class="modal-b">
+      <div class="notice warn mb14"><b>导入前请先备份。</b>「整库恢复」会用文件中的全部数据覆盖当前数据；「追加到指定表」只向目标集合追加记录。示例数据记录带 <span class="chip demo">示例</span> 标记，可一键清除。</div>
+      <div class="field"><label>1 · 目标数据表</label><select id="impColl">${Object.keys(SCHEMA).map(k=>`<option value="${k}">${esc(SCHEMA[k].label)} (${k})</option>`).join('')}</select>
+        <div class="hint">仅对 CSV / 粘贴导入生效。字段按表头名称或字段键匹配，未匹配列忽略。</div></div>
+      <div class="frow">
+        <div class="field"><label>2 · 选择文件</label><input type="file" id="impFile" accept=".json,.csv,.txt,.tsv"><div class="hint">支持 .json 整库备份、.csv / .txt 表格数据。</div></div>
+        <div class="field"><label>3 · 导入方式</label><select id="impMode"><option value="append">追加到指定表</option><option value="replace">整库恢复（覆盖）</option></select></div>
+      </div>
+      <div class="field"><label>4 · 或从 Excel 直接粘贴（Tab 分隔，首行为表头）</label>
+        <textarea id="impPaste" placeholder="日期\t业务板块\t营业额…&#10;2026-12-01\t咖啡饮品\t1280"></textarea>
+        <div class="hint">在 Excel 中复制区域后直接粘贴到此处即可，无需另存文件。<b>.xlsx 二进制文件请先另存为 CSV</b>；本系统为零外链离线实现，不内置 xlsx 解析库。</div></div>
+      <div class="notice">字段键对照可在「数据中心与指标口径」页查看。导入不会自动执行报价、下单或客户联系。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn" onclick="importPaste()">导入粘贴内容</button>
+      <button class="btn primary" onclick="importFile()">导入所选文件</button></div>
+  </div></div>`;
+}
+function parseDelimited(text){
+  const lines=text.replace(/\r/g,'').split('\n').filter(l=>l.trim());
+  if(!lines.length)return[];
+  const sep=lines[0].includes('\t')?'\t':lines[0].includes(',')?',':'\t';
+  const split=l=>{const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];
+    if(ch==='"'){if(q&&l[i+1]==='"'){cur+='"';i++;}else q=!q;}
+    else if(ch===sep&&!q){out.push(cur);cur='';}else cur+=ch;}out.push(cur);return out.map(s=>s.trim());};
+  const hd=split(lines[0]);
+  return lines.slice(1).map(l=>{const v=split(l),o={};hd.forEach((h,i)=>o[h]=v[i]??'');return o;});
+}
+function mapRows(coll,rows){
+  const cfg=SCHEMA[coll];const out=[];
+  rows.forEach(o=>{const r={id:uid()};let hit=false;
+    cfg.fields.forEach(c=>{if(c.t==='calc'||c.t==='image')return;
+      let v=o[c.k];if(v===undefined)v=o[c.n];if(v===undefined)v=o[c.n.replace(/\s*\(.*\)/,'')];
+      if(v!==undefined){r[c.k]=c.t==='number'?num(v):String(v);hit=true;}});
+    if(!r.date&&cfg.fields.some(c=>c.k==='date'))r.date=todayStr();
+    if(coll==='customers'&&!r.consent)r.consent='否';
+    if(hit)out.push(r);
+  });
+  return out;
+}
+function importPaste(){
+  const coll=$('#impColl').value,txt=$('#impPaste').value;
+  if(!txt.trim()){toast('请先粘贴数据','err');return;}
+  const rows=mapRows(coll,parseDelimited(txt));
+  if(!rows.length){toast('未识别到匹配字段，请检查表头','err');return;}
+  DB[coll]=(DB[coll]||[]).concat(rows);saveDB(true);closeModal();render();
+  toast(`已向「${SCHEMA[coll].label}」导入 ${rows.length} 条记录`);
+}
+function importFile(){
+  const fi=$('#impFile'),mode=$('#impMode').value,coll=$('#impColl').value;
+  const f=fi.files[0];if(!f){toast('请先选择文件','err');return;}
+  const rd=new FileReader();rd.onload=()=>{
+    const txt=String(rd.result).replace(/^\ufeff/,'');
+    try{
+      if(f.name.toLowerCase().endsWith('.json')||txt.trim().startsWith('{')){
+        const d=JSON.parse(txt);
+        if(!d||typeof d!=='object'||!d.meta&&!d.sales){toast('JSON 结构不符合本系统备份格式','err');return;}
+        confirmBox('整库恢复确认','该操作将用备份文件<b>覆盖当前全部数据</b>。当前数据若未备份将无法恢复。',()=>{
+          const base=defaultDB();for(const k in base)if(d[k]!==undefined)base[k]=d[k];
+          base.meta=Object.assign({},defaultDB().meta,d.meta||{});
+          DB=base;saveDB(true);closeModal();render();toast('整库恢复完成');
+        });return;
+      }
+      const rows=mapRows(coll,parseDelimited(txt));
+      if(!rows.length){toast('未识别到匹配字段，请检查表头','err');return;}
+      if(mode==='replace'){
+        confirmBox('覆盖目标表确认',`将用文件中的 ${rows.length} 条记录<b>替换「${SCHEMA[coll].label}」全部现有数据</b>。`,()=>{
+          DB[coll]=rows;saveDB(true);closeModal();render();toast('目标表已覆盖导入');});
+      }else{DB[coll]=(DB[coll]||[]).concat(rows);saveDB(true);closeModal();render();toast(`已导入 ${rows.length} 条记录`);}
+    }catch(e){toast('解析失败：'+e.message,'err');}
+  };rd.readAsText(f,'utf-8');
+}
+function csvExport(coll,rows){
+  const cfg=SCHEMA[coll];const cols=cfg.fields.filter(c=>c.t!=='image');
+  const rr=rows||(DB[coll]||[]);
+  const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  const lines=[cols.map(c=>q(c.n)).join(',')];
+  rr.forEach(r=>lines.push(cols.map(c=>q(c.t==='calc'?(c.calc?c.calc(r):''):r[c.k])).join(',')));
+  download(`${SCHEMA[coll].label}_${VERSION}_${todayStr()}.csv`,lines.join('\n'),'text/csv;charset=utf-8');
+  toast('CSV 已导出');
+}
+function openExport(){
+  const cnt=Object.keys(SCHEMA).filter(k=>!SCHEMA[k].single&&Array.isArray(DB[k])).map(k=>`${SCHEMA[k].label} ${DB[k].length} 条`).join(' / ');
+  $('#modalRoot').innerHTML=`<div class="mask" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <div class="modal-h"><h3>导出与备份</h3><button class="btn sm" onclick="closeModal()">关闭</button></div>
+    <div class="modal-b">
+      <div class="notice mb14">当前数据中心：<b>${esc(cnt)}</b>。<br>JSON 备份包含全部集合与参数设置，可用于换设备恢复或版本迭代前存档。</div>
+      <div class="def-list">
+        <div class="def-item"><div class="n">整库 JSON 备份（推荐）</div><div class="d">全部 15 个集合 + 经营参数 + 元数据，含示例数据标记。文件名含版本与日期。</div>
+          <div style="margin-top:9px"><button class="btn primary sm" onclick="exportJSON()">下载 JSON 备份</button></div></div>
+        <div class="def-item"><div class="n">分表 CSV 导出</div><div class="d">在各模块表格右上角点击「导出CSV」，或下方选择集合导出。CSV 可用 Excel 直接打开；如需 .xlsx，请在 Excel 中另存。</div>
+          <div style="margin-top:9px"><select id="expColl" class="ci" style="border:1px solid var(--line);padding:6px 9px;border-radius:7px;max-width:220px">${Object.keys(SCHEMA).filter(k=>!SCHEMA[k].single).map(k=>`<option value="${k}">${esc(SCHEMA[k].label)}</option>`).join('')}</select>
+          <button class="btn sm" style="margin-left:8px" onclick="csvExport(document.getElementById('expColl').value)">导出该表</button></div></div>
+        <div class="def-item"><div class="n">经营报告（文本版）</div><div class="d">导出当前月度核心指标、板块贡献、风险预警与行动清单，可直接粘贴到周会纪要。</div>
+          <div style="margin-top:9px"><button class="btn sm" onclick="exportBrief()">下载经营简报</button></div></div>
+      </div>
+      <div class="notice warn mt14"><b>限制说明：</b>本系统为浏览器本地单文件应用，数据保存在当前浏览器 localStorage，不自动多端同步。跨设备使用请通过 JSON 备份手工迁移；多端实时同步需引入后端数据库，本期未实现。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal()">关闭</button></div>
+  </div></div>`;
+}
+function exportJSON(){
+  download(`精品小店智能经营中心_整库备份_${VERSION}_${todayStr()}.json`,JSON.stringify(DB,null,2),'application/json;charset=utf-8');
+  toast('整库 JSON 备份已下载');
+}
+function exportBrief(){
+  const s=stats(monthRange()),lines=[];
+  lines.push(`精品小店智能经营中心 ${VERSION} · 月度经营简报`);
+  lines.push(`门店：${DB.meta.storeName}　生成时间：${new Date().toLocaleString('zh-CN',{hour12:false})}`);
+  lines.push(`统计区间：${s.a} 至 ${s.b}　数据模式：${DB.meta.demoMode?'示例数据（禁止用于决策）':'真实经营数据'}`);
+  lines.push('');lines.push('一、核心指标');
+  lines.push(`营业额 ¥${money(s.revenue)}｜商品成本 ¥${money(s.cogs)}｜变动费用 ¥${money(s.varExp)}｜贡献毛利 ¥${money(s.contribution)}（贡献毛利率 ${pct(s.cr)}）`);
+  lines.push(`固定成本 ¥${money(s.fixed)}｜主理人劳动报酬 ¥${money(s.ownerPay)}`);
+  lines.push(`不计报酬经营利润 ¥${money(s.profitBefore)}｜计入报酬后真实经营利润 ¥${money(s.profitAfter)}`);
+  lines.push(`保本营业额（不计报酬）¥${money(s.be1)}｜真实经营保本营业额 ¥${money(s.be2)}`);
+  lines.push(`月度目标 ¥${money(s.target)}｜达成率 ${pct(s.targetRate)}｜月底线性预测营业额 ¥${money(s.forecast)}`);
+  lines.push('');lines.push('二、业务板块收入贡献');
+  Object.keys(s.segMap).forEach(k=>lines.push(`${k}：营业额 ¥${money(s.segMap[k].revenue)}｜商品成本 ¥${money(s.segMap[k].cogs)}｜占比 ${pct(safeDiv(s.segMap[k].revenue,s.revenue))}`));
+  lines.push('');lines.push('三、风险预警');
+  risksOf(s).forEach((r,i)=>lines.push(`${i+1}. [${r.lv}] ${r.t}`));
+  lines.push('');lines.push('四、说明');
+  lines.push('本简报由本地数据按「数据中心与指标口径」定义自动计算；联网商机线索仅作为待核实来源，不构成本简报的经营事实。对外发布、客户联系、采购下单须由主理人确认后执行。');
+  download(`经营简报_${VERSION}_${todayStr()}.txt`,lines.join('\n'));
+  toast('经营简报已下载');
+}
+
+/* ---------------- 参数设置 / 示例数据 ---------------- */
+function openSettings(){
+  const st=DB.settings;
+  $('#modalRoot').innerHTML=`<div class="mask" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <div class="modal-h"><h3>经营参数设置</h3><button class="btn sm" onclick="closeModal()">关闭</button></div>
+    <div class="modal-b">
+      <div class="notice mb14">这些参数用于<b>月度目标达成率、真实经营利润、保本线</b>计算。固定成本项与主理人报酬参数在各模块表格中维护，本处仅设置汇总口径参数。</div>
+      <div class="frow">
+        <div class="field"><label>门店名称</label><input id="stName" value="${esc(DB.meta.storeName)}"></div>
+        <div class="field"><label>月度营业额目标 (¥)</label><input type="number" id="stTarget" value="${esc(st.monthlyTarget)}"></div>
+        <div class="field"><label>月度真实利润目标 (¥)</label><input type="number" id="stProfit" value="${esc(st.targetProfit)}"></div>
+        <div class="field"><label>可用资金余额 (¥)</label><input type="number" id="stCash" value="${esc(st.cashReserve)}"></div>
+      </div>
+      <div class="hr"></div>
+      <div class="section-t">数据模式</div>
+      <div class="notice ${DB.meta.demoMode?'warn':''}">当前：<b>${DB.meta.demoMode?'示例数据模式':'真实经营数据模式'}</b>。<br>
+        示例数据用于熟悉操作与验证计算逻辑，<b>不得用于经营决策、客户触达或对外引用</b>。载入示例不会删除已有真实数据；清除示例仅删除带示例标记的记录。</div>
+      <div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap">
+        <button class="btn sage" onclick="loadDemo(true)">载入演示数据并查看驾驶舱</button>
+        <button class="btn" onclick="loadDemo()">仅载入示例数据</button>
+        <button class="btn danger" onclick="clearDemo()">清除全部示例数据</button>
+        <button class="btn danger" onclick="wipeAll()">清空整库</button>
+      </div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveSettings()">保存参数</button></div>
+  </div></div>`;
+}
+function saveSettings(){
+  DB.meta.storeName=$('#stName').value.trim()||'镇江·精品小店';
+  DB.settings.monthlyTarget=num($('#stTarget').value);
+  DB.settings.targetProfit=num($('#stProfit').value);
+  DB.settings.cashReserve=num($('#stCash').value);
+  saveDB(true);closeModal();render();toast('经营参数已保存');
+}
+function loadDemo(goDash){
+  const hasDemo=Object.keys(SCHEMA).some(k=>Array.isArray(DB[k])&&DB[k].some(r=>r.demo));
+  if(hasDemo){
+    state.period='last';
+    if(goDash)go('dash');else{render();toast('演示数据已存在，已切换至「上月完整」页签','err');}
+    return;
+  }
+  confirmBox('载入全模块演示数据','将追加一组<b>明确标注为「示例」</b>的虚拟数字，覆盖全部 16 张表（销售、费用、商品、库存、供应商、商机、订单、礼赠方案、素材、营销、客户、待办、复盘等），用于可视化熟悉操作与验证计算逻辑。<br>演示商机、订单、客户均为<b>结构占位：非真实活动 / 非真实客户 / 无可核查原文链接，禁止用于触达或决策</b>。<br>已有真实数据不会被删除；载入后自动切换到「上月完整」驾驶舱。',()=>{
+    const D=(o)=>Object.assign({id:uid(),demo:true},o);
+    const t=todayStr(),lm=lastMonthRange(),cm=monthRange();
+    const [ly,lmRaw]=lm.a.split('-').map(Number),[cy,cmRaw]=cm.a.split('-').map(Number);
+    const lmn=lmRaw-1,cmn=cmRaw-1,todayN=new Date().getDate();
+    DB.settings.monthlyTarget=DB.settings.monthlyTarget||58000;
+    DB.settings.targetProfit=DB.settings.targetProfit||12000;
+    DB.settings.cashReserve=DB.settings.cashReserve||26000;
+    DB.fixedCosts=DB.fixedCosts.concat([
+      D({name:'门店租金（示例）',amount:6800,note:'月固定，合同口径'}),
+      D({name:'物业与基础水电（示例）',amount:1200,note:'月固定'}),
+      D({name:'设备折旧（示例）',amount:900,note:'按月分摊'}),
+      D({name:'收银与软件订阅（示例）',amount:300,note:'月固定'})
+    ]);
+    DB.owners=DB.owners.concat([
+      D({name:'主理人A（示例）',monthlySalary:3800,hourlyRate:30,monthlyHours:150,note:'固定报酬+工时计价示例'}),
+      D({name:'主理人B（示例）',monthlySalary:3800,hourlyRate:30,monthlyHours:150,note:'同上'})
+    ]);
+    const s1=D({id:'DEMO-S1',name:'示例供应商·咖啡烘焙',item:'咖啡豆/挂耳',quotePrice:38,moq:20,leadDays:5,quality:5,custom:'印刷',contact:'【示例占位】无真实联系方式',note:'示例比价基准'});
+    const s2=D({id:'DEMO-S2',name:'示例供应商·礼盒包装',item:'礼盒/香氛',quotePrice:52,moq:30,leadDays:12,quality:4,custom:'全套定制',contact:'【示例占位】无真实联系方式',note:'示例比价基准'});
+    const s3=D({id:'DEMO-S3',name:'示例供应商·包装制品',item:'纸袋/丝带/蜡烛',quotePrice:12,moq:50,leadDays:7,quality:4,custom:'包装定制',contact:'【示例占位】无真实联系方式',note:'同类比价用'});
+    DB.suppliers=DB.suppliers.concat([s1,s2,s3]);
+    const p1=D({id:'DEMO-P1',sku:'DEMO-C01',name:'示例·挂耳咖啡 10包装',category:'咖啡',purchasePrice:38,sellPrice:68,unitCost:40,stock:42,minStock:15,supplierId:s1.id,role:'利润款',status:'在售',leadDays:5});
+    const p2=D({id:'DEMO-P2',sku:'DEMO-C02',name:'示例·美式/拿铁（杯）',category:'咖啡',purchasePrice:6,sellPrice:28,unitCost:7.5,stock:0,minStock:0,supplierId:s1.id,role:'引流款',status:'在售',leadDays:2});
+    const p3=D({id:'DEMO-P3',sku:'DEMO-G01',name:'示例·香氛蜡烛礼盒',category:'伴手礼',purchasePrice:52,sellPrice:128,unitCost:56,stock:8,minStock:10,supplierId:s2.id,role:'形象款',status:'在售',leadDays:12});
+    const p4=D({id:'DEMO-P4',sku:'DEMO-G02',name:'示例·坚果炒货罐',category:'伴手礼',purchasePrice:22,sellPrice:48,unitCost:24,stock:63,minStock:12,supplierId:s2.id,role:'滞销款',status:'试销',leadDays:7,trialNote:'周转偏慢，示例试销中'});
+    const p5=D({id:'DEMO-P5',sku:'DEMO-G03',name:'示例·手冲滤杯套装',category:'器具',purchasePrice:88,sellPrice:168,unitCost:92,stock:12,minStock:8,supplierId:s1.id,role:'利润款',status:'在售',leadDays:9});
+    const p6=D({id:'DEMO-P6',sku:'DEMO-A01',name:'示例·定制印刷丝带',category:'包装辅料',purchasePrice:3,sellPrice:8,unitCost:3.2,stock:200,minStock:50,supplierId:s3.id,role:'利润款',status:'在售',leadDays:4});
+    const p7=D({id:'DEMO-P7',sku:'DEMO-G04',name:'示例·季节花茶礼盒',category:'伴手礼',purchasePrice:46,sellPrice:98,unitCost:50,stock:6,minStock:12,supplierId:s2.id,role:'形象款',status:'在售',leadDays:10});
+    const p8=D({id:'DEMO-P8',sku:'DEMO-A02',name:'示例·麻布手提袋',category:'包装辅料',purchasePrice:12,sellPrice:28,unitCost:13,stock:35,minStock:20,supplierId:s3.id,role:'引流款',status:'在售',leadDays:5});
+    const p9=D({id:'DEMO-P9',sku:'DEMO-C03',name:'示例·精品咖啡豆 250g',category:'咖啡',purchasePrice:68,sellPrice:128,unitCost:72,stock:18,minStock:10,supplierId:s1.id,role:'利润款',status:'在售',leadDays:6});
+    const p10=D({id:'DEMO-P10',sku:'DEMO-G05',name:'示例·城市明信片套装',category:'伴手礼',purchasePrice:8,sellPrice:22,unitCost:9,stock:90,minStock:20,supplierId:s3.id,role:'滞销款',status:'试销',leadDays:4,trialNote:'示例：需评估组合或淘汰'});
+    DB.products=DB.products.concat([p1,p2,p3,p4,p5,p6,p7,p8,p9,p10]);
+    const mkSales=(y,m,lim)=>{
+      const out=[],last=new Date(y,m+1,0).getDate(),n=Math.min(last,lim);
+      for(let day=1;day<=n;day++){
+        const ds=dstr(new Date(y,m,day));
+        const add=(segment,item,qty,unitPrice,rate,pid,channel)=>{const rev=qty*unitPrice;
+          out.push(D({date:ds,segment,item,qty,unitPrice,revenue:rev,cogs:Math.round(rev*rate),channel:channel||(day%4===0?'社群':'门店'),productId:pid,note:'示例销售流水（虚拟数字）'}));};
+        add('咖啡饮品','示例·美式/拿铁',34+((day*7)%9),28,.28,p2.id);
+        add('伴手礼零售','示例·伴手礼',6+((day*3)%5),68,.46,p4.id);
+        if(day%2===0)add('个性礼盒','示例·定制礼盒',2+((day*5)%3),168,.48,p5.id,'企业直客');
+        if(day===6)add('团购定制','示例·企业礼赠',60,118,.60,p3.id,'企业直客');
+        if(day===18)add('团购定制','示例·品牌活动',40,118,.60,p3.id,'企业直客');
+        if(day===24)add('粉丝活动','示例·主题应援',40,88,.52,p10.id,'社群');
+      }
+      return out;
+    };
+    DB.sales=DB.sales.concat(mkSales(ly,lmn,31),mkSales(cy,cmn,todayN));
+    const exps=[];
+    const mkExp=(y,m,lim)=>{const last=new Date(y,m+1,0).getDate();for(let day=1;day<=Math.min(last,lim);day++){
+      const ds=dstr(new Date(y,m,day)),daily=1500+((day*53)%900);
+      exps.push(D({date:ds,type:'变动',category:'包装耗材',amount:Math.round(daily*.022),note:'示例'}));
+      if(day%3===0)exps.push(D({date:ds,type:'变动',category:'平台与配送',amount:Math.round(daily*.014),note:'示例'}));
+    }};
+    mkExp(ly,lmn,31);mkExp(cy,cmn,todayN);
+    exps.push(D({date:t,type:'固定',category:'示例·临时费用',amount:300,note:'示例固定费用流水'}));
+    DB.expenses=DB.expenses.concat(exps);
+    DB.stockLogs=DB.stockLogs.concat([
+      D({date:lm.a,productId:p1.id,type:'入库',qty:60,unitCost:38,ref:'示例采购单'}),
+      D({date:lm.a,productId:p3.id,type:'入库',qty:30,unitCost:52,ref:'示例采购单'}),
+      D({date:t,productId:p2.id,type:'出库',qty:34,unitCost:7.5,ref:'示例日销'}),
+      D({date:t,productId:p7.id,type:'盘点',qty:6,unitCost:50,ref:'示例盘点'})
+    ]);
+    DB.opportunities=DB.opportunities.concat([
+      D({name:'【示例占位】非真实活动·通用毕业季礼赠需求',type:'高校毕业季',date:'',place:'镇江（示例）',confirm:'示例占位',source:'【示例占位】无外部来源',sourceUrl:'',client:'【示例占位】非真实客户',scenario:'毕业季班级纪念礼',plan:'示例·挂耳+手冲滤杯组合',estQty:120,estPrice:88,estCost:52,channel:'【示例占位】未触达',leadDays:20,risk:'不含可核查原文链接，禁止用于触达或决策',action:'清除示例后录入真实商机并核实来源',stage:'待评估',owner:'主理人A',s1:3,s2:3,s3:2,s4:4,s5:4,s6:4}),
+      D({name:'【示例占位】非真实活动·企业年末礼赠需求',type:'展会/企业年会',date:'',place:'镇江（示例）',confirm:'示例占位',source:'【示例占位】无外部来源',sourceUrl:'',client:'【示例占位】非真实客户',scenario:'企业员工年末礼赠',plan:'示例·香氛蜡烛+挂耳组合',estQty:200,estPrice:118,estCost:70,channel:'【示例占位】未触达',leadDays:25,risk:'不含可核查原文链接，禁止用于触达或决策',action:'清除示例后录入真实商机并核实来源',stage:'待评估',owner:'主理人B',s1:5,s2:5,s3:2,s4:4,s5:3,s6:3}),
+      D({name:'【示例占位】非真实活动·粉丝主题应援场景',type:'明星应援/生日',date:'',place:'周边城市（示例）',confirm:'示例占位',source:'【示例占位】无外部来源',sourceUrl:'',client:'【示例占位】非真实客户',scenario:'主题应援伴手礼',plan:'示例·明信片+定制丝带组合',estQty:300,estPrice:68,estCost:31,channel:'【示例占位】未触达',leadDays:14,risk:'涉及肖像与名称须先做授权合规检查',action:'清除示例后仅录入有原文链接的公开活动',stage:'待评估',owner:'主理人A',s1:4,s2:5,s3:3,s4:4,s5:4,s6:3}),
+      D({name:'【示例占位】非真实活动·婚礼回礼批量场景',type:'婚礼/庆典',date:'',place:'镇江（示例）',confirm:'示例占位',source:'【示例占位】无外部来源',sourceUrl:'',client:'【示例占位】非真实客户',scenario:'婚礼回礼',plan:'示例·花茶礼盒+麻布袋',estQty:150,estPrice:98,estCost:63,channel:'【示例占位】未触达',leadDays:18,risk:'交付期紧、需确认定制产能',action:'清除示例后录入真实需求并测算成本',stage:'待评估',owner:'主理人B',s1:3,s2:4,s3:3,s4:5,s5:4,s6:4})
+    ]);
+    const o1=D({client:'【示例占位】企业礼赠',budget:23600,demand:'年末员工礼盒 60 份',scheme:'示例·香氛+挂耳组合',qty:60,unitPrice:118,unitCost:70,extraCost:600,prepayRate:30,prepay:2124,stage:'批量制作',planDeliver:lm.b,owner:'主理人A',note:'示例订单｜资金缺口用于演示垫资预警'});
+    const o2=D({client:'【示例占位】品牌活动',demand:'活动伴手礼 40 份',scheme:'示例·挂耳+定制丝带',qty:40,unitPrice:118,unitCost:70,extraCost:300,prepayRate:50,prepay:2360,stage:'预付款',planDeliver:t,owner:'主理人B',note:'示例订单'});
+    const o3=D({client:'【示例占位】低利润试单',demand:'低价试单 100 份',scheme:'示例·坚果+纸袋',qty:100,unitPrice:55,unitCost:49,extraCost:200,prepayRate:0,prepay:0,stage:'报价',planDeliver:'',owner:'主理人A',note:'示例订单｜低利润+零预付款，演示承接风险'});
+    const o4=D({client:'【示例占位】已交付复盘',demand:'企业回礼 30 份',scheme:'示例·花茶礼盒',qty:30,unitPrice:98,unitCost:63,extraCost:180,prepayRate:50,prepay:1470,stage:'利润复盘',planDeliver:lm.a,actualDeliver:lm.a,actualRevenue:2940,actualCost:2140,owner:'主理人B',note:'示例订单｜用于演示预估/实际偏差'});
+    const o5=D({client:'【示例占位】粉丝应援',demand:'主题伴手礼 80 份',scheme:'示例·明信片套装',qty:80,unitPrice:68,unitCost:31,extraCost:400,prepayRate:30,prepay:1632,stage:'质量检查',planDeliver:t,owner:'主理人A',note:'示例订单｜授权状态须核实'});
+    DB.orders=DB.orders.concat([o1,o2,o3,o4,o5]);
+    DB.giftSchemes=DB.giftSchemes.concat([
+      D({name:'示例·晨间咖啡礼盒',concept:'以挂耳与手冲器具构成完整体验',target:'企业员工礼赠 / 新客伴手礼',items:`${p1.sku} × 1、${p5.sku} × 1`,packaging:'麻布手提袋 + 定制丝带',visual:'奶油白底 + 鼠尾草绿丝带',qty:100,cost:132,price:228,feasible:'可行',compliance:'不涉及',note:'示例方案，成本基于示例商品档案'}),
+      D({name:'示例·午后香氛礼盒',concept:'香氛蜡烛与花茶营造生活方式感',target:'高价值会员 / 婚礼回礼',items:`${p3.sku} × 1、${p7.sku} × 1`,packaging:'硬质礼盒 + 烫金封套',visual:'暖灰 + 低饱和金',qty:60,cost:106,price:198,feasible:'需确认',compliance:'不涉及',note:'示例方案，交期需与供应商确认'}),
+      D({name:'示例·主题应援礼包',concept:'明信片与定制丝带组合，便于主题化',target:'粉丝主题活动',items:`${p10.sku} × 1、${p6.sku} × 2`,packaging:' opp 袋 + 主题贴纸',visual:'主题色需按客户需求确认',qty:200,cost:15.4,price:42,feasible:'可行',compliance:'待授权',note:'示例方案｜涉及肖像/名称/标识须先取得授权'})
+    ]);
+    DB.assets=DB.assets.concat([
+      D({name:'示例·礼盒包装结构参考',type:'包装参考',source:'【示例占位】自有整理',license:'自有',related:'示例·晨间咖啡礼盒',tags:'奶油白 / 极简 / 礼盒',note:'示例素材，无外部版权风险'}),
+      D({name:'示例·鼠尾草绿视觉参考',type:'视觉参考',source:'【示例占位】自有整理',license:'自有',related:'品牌内容',tags:'鼠尾草绿 / 低饱和',note:'示例素材'}),
+      D({name:'示例·节庆成功案例',type:'历史成功案例',source:'【示例占位】内部复盘',license:'不涉及',related:'企业礼赠',tags:'批量 / 交付准时',note:'示例案例，非真实客户'}),
+      D({name:'示例·主题IP素材（禁用例）',type:'设计素材',source:'【示例占位】外部网络',license:'禁止使用',related:'粉丝应援',tags:'IP / 未授权',note:'示例：未取得授权前禁止用于方案与对外发布'})
+    ]);
+    DB.marketing=DB.marketing.concat([
+      D({date:lm.a,channel:'小红书',theme:'秋季礼赠',title:'示例·给同事的一份不刻意的好礼',content:'示例图文创意：桌面静物 + 礼盒开箱；不含真实客户与活动信息。',cost:180,leads:26,deals:2360,profit:720,status:'已复盘',owner:'主理人A'}),
+      D({date:lm.a,channel:'微信朋友圈',theme:'新品试销',title:'示例·季节花茶礼盒试销',content:'示例文案：暖灰背景、克制排版，突出原料与包装细节。',cost:0,leads:12,deals:980,profit:340,status:'已发布',owner:'主理人B'}),
+      D({date:t,channel:'社群',theme:'周末咖啡',title:'示例·周末限定手冲体验',content:'示例文案：门店场景 + 器具细节，不依赖低价促销。',cost:60,leads:9,deals:560,profit:180,status:'已发布',owner:'主理人A'}),
+      D({date:t,channel:'小红书',theme:'企业礼赠',title:'示例·批量礼盒如何控成本',content:'示例选题：从需求确认到报价的成本结构说明。',cost:120,leads:15,deals:0,profit:0,status:'待审核',owner:'主理人B'}),
+      D({date:t,channel:'企业直客',theme:'团购活动',title:'示例·年末礼赠方案预告',content:'示例计划文案，发布前须主理人审核。',cost:0,leads:0,deals:0,profit:0,status:'计划',owner:'主理人A'})
+    ]);
+    DB.customers=DB.customers.concat([
+      D({name:'示例会员A（虚拟）',consent:'是',type:'零售会员',source:'门店',acqCost:0,contact:'【示例占位】虚构联系方式',pref:'精品咖啡',freq:6,total:1860,level:'高价值',feedback:'示例反馈：偏好低酸豆',followUp:t,note:'示例记录，仅用于演示分层'}),
+      D({name:'示例会员B（虚拟）',consent:'是',type:'零售会员',source:'小红书',acqCost:30,contact:'【示例占位】虚构联系方式',pref:'伴手礼',freq:2,total:420,level:'常客',feedback:'示例反馈：关注包装',note:'示例记录'}),
+      D({name:'【示例占位】未授权客户',consent:'否',type:'团购客户',source:'转介绍',acqCost:0,contact:'',pref:'礼盒',freq:0,total:0,level:'新客',feedback:'未获信息授权，联系方式留空',note:'演示授权默认关闭'}),
+      D({name:'示例企业客户（虚拟）',consent:'是',type:'团购客户',source:'企业直客',acqCost:200,contact:'【示例占位】虚构联系方式',pref:'员工礼赠',freq:1,total:11800,level:'高价值',feedback:'示例反馈：重视交期',followUp:t,note:'示例记录'}),
+      D({name:'示例商业伙伴（虚拟）',consent:'是',type:'商业伙伴',source:'转介绍',acqCost:80,contact:'【示例占位】虚构联系方式',pref:'联名活动',freq:1,total:3520,level:'待激活',feedback:'示例反馈：需二次触达',note:'示例记录'})
+    ]);
+    DB.tasks=DB.tasks.concat([
+      D({date:t,title:'【示例】核对上月销售流水与费用',owner:'主理人A',module:'财务',priority:'高',due:t,status:'待办'}),
+      D({date:t,title:'【示例】确认礼盒供应商交期',owner:'主理人B',module:'采购',priority:'中',due:t,status:'进行中'}),
+      D({date:t,title:'【示例】核实商机原文链接后再触达',owner:'主理人A',module:'订单',priority:'高',due:t,status:'待办'}),
+      D({date:t,title:'【示例】复核滞销 SKU 组合方案',owner:'主理人B',module:'商品',priority:'中',due:t,status:'待办'}),
+      D({date:t,title:'【示例】审核小红书待发布文案',owner:'主理人A',module:'营销',priority:'中',due:t,status:'待办'}),
+      D({date:t,title:'【示例】周复盘与工时登记',owner:'主理人B',module:'其他',priority:'低',due:t,status:'已完成'})
+    ]);
+    DB.reviews=DB.reviews.concat([
+      D({period:lm.a.slice(0,7),type:'月复盘',revenue:62800,profit:12300,summary:'示例：上月营业额接近目标，真实利润达标；团购订单贡献主要增量。',issues:'固定成本与主理人报酬占比高；2 个 SKU 周转偏慢。',actions:'示例：优先跟进已核实来源的团购商机；复核滞销 SKU 组合。',hours:600,note:'示例复盘，非真实经营结论'}),
+      D({period:lm.a+' ~ '+lm.b,type:'周复盘',revenue:15800,profit:3100,summary:'示例：周内咖啡现金流稳定，礼盒咨询量上升。',issues:'示例：包装耗材成本略高于预估。',actions:'示例：向多供应商比价后确认采购。',hours:150,note:'示例复盘'}),
+      D({period:'示例专题',type:'专题复盘',revenue:11800,profit:4100,summary:'示例：批量礼盒订单利润达标，交付准时。',issues:'示例：预付款比例不足会带来垫资压力。',actions:'示例：将预付款比例提升至 40% 以上。',hours:120,note:'示例复盘'})
+    ]);
+    DB.meta.demoMode=true;saveDB(true);closeModal();
+    state.period='last';
+    if(goDash)go('dash');else render();
+    toast(goDash?'全模块演示数据已载入，已切换至「上月完整」驾驶舱':'全模块演示数据已载入，全部带「示例」标记');
+  });
+}
+function clearDemo(){
+  confirmBox('清除示例数据','将删除全部带「示例」标记的记录，<b>真实数据不受影响</b>。',()=>{
+    Object.keys(SCHEMA).forEach(k=>{if(Array.isArray(DB[k]))DB[k]=DB[k].filter(r=>!r.demo);});
+    const any=Object.keys(SCHEMA).some(k=>Array.isArray(DB[k])&&DB[k].some(r=>r.demo));
+    if(!any)DB.meta.demoMode=false;
+    saveDB(true);closeModal();render();toast('示例数据已清除');
+  });
+}
+function wipeAll(){
+  confirmBox('清空整库','<b>⚠️ 此操作将删除本机全部经营数据，且不可撤销。</b><br>请务必先下载 JSON 备份。',()=>{
+    confirmBox('再次确认','请再次确认：所有销售、商品、订单、客户与参数将被永久删除。',()=>{
+      DB=defaultDB();saveDB(true);closeModal();render();toast('整库已清空');
+    });
+  });
+}
+
+/* ---------------- 风险预警 / 诊断 ---------------- */
+function risksOf(s){
+  const out=[];const iv=inventoryStats();const t=todayStr();
+  if(s.revenue>0&&s.profitAfter<0)out.push({lv:'高',c:'r',t:`计入主理人报酬后真实经营利润为负（¥${money(s.profitAfter)}），当前营业额未覆盖全部成本。`});
+  if(s.be2>0&&s.revenue<s.be2)out.push({lv:'高',c:'r',t:`当月营业额 ¥${money0(s.revenue)} 低于真实经营保本线 ¥${money0(s.be2)}，缺口 ¥${money0(s.be2-s.revenue)}。`});
+  if(s.target>0&&s.targetRate<0.6&&elapsedDays()>daysInMonth()*0.5)out.push({lv:'中',c:'y',t:`月度目标达成率 ${pct(s.targetRate)}，时间进度已过半，按当前线性预测月底约 ¥${money0(s.forecast)}。`});
+  if(s.cr>0&&s.cr<0.35)out.push({lv:'中',c:'y',t:`综合贡献毛利率 ${pct(s.cr)} 偏低，固定成本与报酬的摊薄压力较大。`});
+  if(iv.amount>0&&s.revenue>0&&iv.amount/s.revenue>1.2)out.push({lv:'中',c:'y',t:`库存金额 ¥${money0(iv.amount)} 为当月营业额的 ${(iv.amount/s.revenue).toFixed(1)} 倍，库存资金占用偏高。`});
+  if(iv.low.length)out.push({lv:'中',c:'y',t:`${iv.low.length} 个商品低于安全库存，需评估补货；明细见「商品·库存·供应商」。`});
+  (DB.orders||[]).forEach(o=>{
+    if(num(o.prepayRate)<30&&num(o.qty)*num(o.unitCost)>3000&&!['交付','回款','利润复盘'].includes(o.stage))
+      out.push({lv:'高',c:'r',t:`订单「${esc(o.client||'未命名')}」预付款比例 ${num(o.prepayRate)}%，资金缺口 ¥${money0(Math.max(0,num(o.qty)*num(o.unitCost)+num(o.extraCost)-num(o.prepay)))}，存在垫资风险。`});
+    const m=safeDiv(num(o.qty)*(num(o.unitPrice)-num(o.unitCost))-num(o.extraCost),num(o.qty)*num(o.unitPrice));
+    if(num(o.qty)>0&&m<0.15&&m>=0)out.push({lv:'中',c:'y',t:`订单「${esc(o.client||'未命名')}」预估利润率 ${pct(m)}，低于 15% 关注阈值。`});
+    if(o.planDeliver&&o.planDeliver<t&&!['交付','回款','利润复盘'].includes(o.stage||''))out.push({lv:'高',c:'r',t:`订单「${esc(o.client||'未命名')}」计划交付日 ${o.planDeliver} 已过期，当前阶段「${o.stage||'未设置'}」。`});
+  });
+  const noSrc=(DB.opportunities||[]).filter(o=>!o.sourceUrl&&o.confirm==='已确认').length;
+  if(noSrc)out.push({lv:'中',c:'y',t:`${noSrc} 条标为「已确认」的商机缺少可核查原文链接，需补录后再进入触达环节。`});
+  if(!out.length)out.push({lv:'低',c:'g',t:'按当前数据未触发预警规则。预警阈值与口径见「数据中心与指标口径」页。'});
+  return out;
+}
+function diagnosisOf(s){
+  const out=[];
+  const segs=Object.keys(s.segMap).sort((a,b)=>(s.segMap[b].revenue-s.segMap[b].cogs)-(s.segMap[a].revenue-s.segMap[a].cogs));
+  if(segs.length){
+    const top=segs[0],tm=s.segMap[top];
+    out.push(`贡献毛利最高的板块为「${top}」，板块毛利 ¥${money0(tm.revenue-tm.cogs)}，占营业额 ${pct(safeDiv(tm.revenue,s.revenue))}。建议优先保障该板块的备货与产能。`);
+    const low=segs[segs.length-1];
+    if(low!==top)out.push(`板块「${low}」单位贡献相对偏低，建议复核定价与商品成本，不作为低价促销的主要对象。`);
+  }
+  if(s.be2>s.be1)out.push(`计入主理人报酬后，真实经营保本线由 ¥${money0(s.be1)} 上升至 ¥${money0(s.be2)}，差额 ¥${money0(s.ownerPay/s.cr||0)} 即报酬所对应的营业额门槛。接单定价须覆盖该门槛。`);
+  if(s.forecast>0)out.push(`按当月已过 ${elapsedDays()} 天线性外推，月底营业额约 ¥${money0(s.forecast)}；该预测不考虑节假日、活动订单与季节性波动，仅作参考。`);
+  const iv=inventoryStats();
+  if(iv.slow.length)out.push(`共 ${iv.slow.length} 个商品库存数量达到或超过安全库存上限口径，建议评估试销转淘汰或组合进礼盒消化，避免扩大 SKU 数量。`);
+  const ops=(DB.opportunities||[]).filter(o=>o.confirm!=='示例占位'&&o.stage!=='已放弃');
+  if(ops.length){const best=ops.slice().sort((a,b)=>scoreOf(b)-scoreOf(a))[0];
+    out.push(`当前在库商机 ${ops.length} 条，综合评分最高为「${esc(best.name||'未命名')}」（${scoreOf(best).toFixed(1)} 分）。跟进前须核实信息来源与确认状态。`);}
+  else out.push('商机库暂无可用记录。本系统不自动联网检索；请通过「商业机会雷达」录入可核查来源，或由 WorkBuddy 定时检索后导入 CSV。');
+  out.push('对外发布、客户联系、采购下单均须由主理人确认后执行，本系统不代为执行。');
+  return out;
+}
+
+/* ---------------- 事件委托 ---------------- */
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.classList&&el.classList.contains('ci')&&el.dataset.col&&el.dataset.id){
+    const coll=findCollByInput(el);if(coll)updateCell(coll,el.dataset.id,el.dataset.col,el.value);
+  }
+});
+function findCollByInput(el){
+  // 通过最近的表格容器判断集合
+  const wrap=el.closest('.tbl-wrap');if(!wrap)return null;
+  const tools=wrap.querySelector('[data-tfilter]');
+  return tools?tools.getAttribute('data-tfilter'):null;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+window.addEventListener('resize',()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{if(state.module==='dash'||state.module==='goods')render();},260);});
+
+/* ---------------- 导航与渲染 ---------------- */
+function renderNav(){
+  $('#nav').innerHTML=NAV.map(it=>it.g?`<div class="nav-group">${it.g}</div>`
+    :`<button class="nav-item ${state.module===it.k?'active':''}" onclick="go('${it.k}')">
+      <svg viewBox="0 0 24 24">${ICONS[it.i]}</svg><span class="nt">${it.n}</span><span class="tag">${it.t}</span></button>`).join('');
+}
+function renderSideFoot(){
+  const el=$('#sideFoot');if(!el)return;
+  const cnt=Object.keys(SCHEMA).filter(k=>!SCHEMA[k].single&&Array.isArray(DB[k])).reduce((n,k)=>n+DB[k].length,0);
+  el.innerHTML=`<div class="row"><span>版本</span><b>${VERSION}</b></div>
+    <div class="row"><span>数据模式</span><b>${DB.meta.demoMode?'示例数据':'真实数据'}</b></div>
+    <div class="row"><span>记录总数</span><b>${cnt}</b></div>
+    <div class="row"><span>最近保存</span><b>${esc((DB.meta.updatedAt||'尚未保存').slice(5,16))}</b></div>`;
+}
+function go(k){state.module=k;window.scrollTo(0,0);render();}
+function render(){
+  const item=NAV.find(x=>x.k===state.module);
+  $('#crumbTitle').textContent=item?item.n:'经营驾驶舱';
+  $('#crumbTag').innerHTML=item?`<span class="pill ${item.t==='P0'?'p0':item.t==='P1'?'p1':item.t==='P2'?'p2':'base'}">${item.t}</span>`:'';
+  $('#todayTxt').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'});
+  const demo=DB.meta.demoMode;
+  $('#banner').innerHTML=`<div class="banner ${demo?'demo':'live'}">
+    <span>${demo?'<b>示例数据模式</b> · 当前含示例记录，仅用于熟悉操作与验证计算，禁止用于经营决策或客户触达。':'<b>真实经营数据模式</b> · 数据保存在本机浏览器，不会自动上传或同步。'}</span>
+    <div class="spacer"></div>
+    ${demo?`<button class="btn sm sage" onclick="state.period='last';go('dash')">查看演示驾驶舱</button>`:`<button class="btn sm sage" onclick="loadDemo(true)">载入演示驾驶舱</button>`}
+    <button class="btn sm" onclick="openSettings()">${demo?'管理示例数据':'参数设置'}</button>
+    <button class="btn sm" onclick="openImport()">导入经营数据</button></div>`;
+  renderNav();renderSideFoot();
+  const fn=VIEWS[state.module]||VIEWS.dash;
+  $('#view').innerHTML=fn();
+  afterRender();
+}
+function afterRender(){
+  if(state.module==='dash')renderDashCharts();
+  if(state.module==='goods')renderGoodsCharts();
+  if(state.module==='market')renderCalendar();
+}
+function pageHead(n,desc,tag){
+  return `<div class="page-head"><div><h2>${esc(n)}</h2><div class="desc">${esc(desc)}</div></div>
+    <span class="pill ${tag==='P0'?'p0':tag==='P1'?'p1':tag==='P2'?'p2':'base'}">${tag}</span><div class="spacer"></div></div>`;
+}
+function kpi(label,val,sub,cls,delta,tip){
+  return `<div class="kpi ${cls||''}"><div class="lb">${esc(label)}${tip?`<span class="q" title="${esc(tip)}">?</span>`:''}</div>
+    <div class="val">${val}</div>${delta?`<div class="delta ${delta.c}">${esc(delta.t)}</div>`:''}<div class="sub">${sub||''}</div></div>`;
+}
+
+/* ==================== 01 经营驾驶舱 (P0) ==================== */
+function periodRange(){
+  const m=monthRange(),w=weekRange();
+  if(state.period==='day')return{a:todayStr(),b:todayStr(),label:'本日'};
+  if(state.period==='week')return Object.assign({label:'本周'},w);
+  if(state.period==='last')return Object.assign({label:'上月'},lastMonthRange());
+  return Object.assign({label:'本月'},m);
+}
+function renderDash(){
+  const rg=periodRange(),s=stats(rg),m=stats(monthRange()),iv=inventoryStats();
+  const trendRange=state.period==='day'
+    ?{a:dstr(new Date(Date.now()-6*864e5)),b:todayStr()}
+    :state.period==='week'?weekRange():state.period==='last'?lastMonthRange():monthRange();
+  const ser=seriesByDay(trendRange);
+  const segKeys=Object.keys(s.segMap).sort((a,b)=>s.segMap[b].revenue-s.segMap[a].revenue);
+  const fixedDetail=(DB.fixedCosts||[]).map(x=>({n:x.name,v:num(x.amount),d:'参数表'}));
+  const fixedFlow=(DB.expenses||[]).filter(x=>x.type==='固定'&&inRange(x.date,rg.a,rg.b)).map(x=>({n:x.category||'固定费用',v:num(x.amount),d:'流水'}));
+  const ownerRows=(DB.owners||[]).map(o=>({name:o.name,salary:num(o.monthlySalary),hourly:num(o.hourlyRate)*num(o.monthlyHours),total:num(o.monthlySalary)+num(o.hourlyRate)*num(o.monthlyHours)}));
+  const gaps=sum((DB.orders||[]).filter(o=>!['交付','回款','利润复盘'].includes(o.stage||'')),o=>Math.max(0,num(o.qty)*num(o.unitCost)+num(o.extraCost)-num(o.prepay)));
+  const profitForecast=s.revenue>0?s.forecast*(s.contribution/s.revenue||0)-s.fixed-s.ownerPay:0;
+  const needDaily=Math.max(0,(m.be2-m.revenue)/Math.max(1,daysInMonth()-elapsedDays()+1));
+
+  let h=pageHead('经营驾驶舱','统一汇总销售、成本、报酬、现金流与订单数据；所有指标口径见「数据中心与指标口径」页。','P0');
+  h+=`<div class="notice mb14"><b>双保本线口径：</b>
+    <b>保本线（不计主理人报酬）</b>＝ 固定成本 ÷ 综合贡献毛利率，用于判断门店是否覆盖外部支出；
+    <b>真实经营保本线</b>＝（固定成本 ＋ 主理人劳动报酬）÷ 综合贡献毛利率，用于判断经营是否真正可持续。
+    两条线之间的差额即两位主理人劳动报酬所对应的营业额门槛。</div>`;
+  h+=`<div class="tabs">${[['day','日'],['week','周'],['month','月'],['last','上月完整']].map(([k,n])=>
+      `<button class="tab ${state.period===k?'active':''}" onclick="state.period='${k}';render()">按${n}查看</button>`).join('')}
+      <div class="spacer" style="flex:1"></div><span class="mini" style="align-self:center">统计区间 ${rg.a} ~ ${rg.b}（${rg.label}）</span></div>`;
+
+  h+=`<div class="grid g4">
+    ${kpi('营业额','¥'+money0(s.revenue),`区间 ${rg.a} ~ ${rg.b}｜来源：销售流水`,'',null,'营业额 = Σ 销售流水.营业额（未录入时按 数量×单价 计算）')}
+    ${kpi('贡献毛利','¥'+money0(s.contribution),`贡献毛利率 ${pct(s.cr)}｜营业额－商品成本－变动费用`,'',null,'贡献毛利 = 营业额 - Σ商品成本 - Σ变动费用')}
+    ${kpi('不计报酬经营利润','¥'+money0(s.profitBefore),'贡献毛利 － 固定成本；未扣除主理人劳动报酬',s.profitBefore<0?'k-bad':'',null)}
+    ${kpi('真实经营利润','¥'+money0(s.profitAfter),'再扣除主理人劳动报酬后的经营结果',s.profitAfter<0?'k-bad':'k-info',null)}
+  </div><div class="grid g4 mt14">
+    ${kpi('保本营业额（不计报酬）','¥'+money0(s.be1),`固定成本 ¥${money0(s.fixed)} ÷ 贡献毛利率 ${pct(s.cr)}`,'k-info',null)}
+    ${kpi('真实经营保本营业额','¥'+money0(s.be2),`（固定成本 ¥${money0(s.fixed)} ＋ 报酬 ¥${money0(s.ownerPay)}）÷ ${pct(s.cr)}`,'k-warn',null)}
+    ${kpi('月度目标达成率',pct(m.targetRate),`目标 ¥${money0(m.target)}｜本月营业额 ¥${money0(m.revenue)}`,m.targetRate>=1?'':'k-warn',null)}
+    ${kpi('月底营业额预测','¥'+money0(m.forecast),`按已过 ${elapsedDays()} 天线性外推｜不计活动订单波动`,'k-info',null)}
+  </div>`;
+
+  h+=`<div class="grid g23 mt18">
+    <div class="card"><div class="card-h"><h3>营业额与贡献利润趋势</h3><span class="note">按日 · ${trendRange.a} ~ ${trendRange.b}</span></div>
+      <div class="card-b"><div class="chart-box"><canvas id="dashTrend"></canvas></div>
+      <div class="legend"><span><i style="background:#8B9D83"></i>营业额</span><span><i style="background:#557792"></i>贡献利润</span></div>
+      <div class="mini mt14">贡献利润 = 当日营业额 − 当日商品成本 − 当日变动费用；未扣除固定成本与主理人报酬。</div></div></div>
+    <div class="card"><div class="card-h"><h3>保本线达成进度</h3></div><div class="card-b">
+      ${[['不计报酬保本线',s.be1,'b'],['真实经营保本线',s.be2,'y']].map(([n,v,c])=>`
+        <div class="section-t" style="margin-top:4px">${n}</div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub)"><span>已完成 ¥${money0(s.revenue)}</span><span>需 ¥${money0(v)}</span></div>
+        <div class="prog"><i class="${c}" style="width:${Math.min(100,v>0?s.revenue/v*100:0).toFixed(1)}%"></i></div>
+        <div class="mini" style="margin-top:5px">${v>0?(s.revenue>=v?`已越过该保本线，超出 ¥${money0(s.revenue-v)}`:`尚缺 ¥${money0(v-s.revenue)}`):'贡献毛利率为 0，无法计算保本线，请先录入销售与成本数据。'}</div>`).join('')}
+      <div class="hr"></div>
+      <div class="section-t">月底预测与达标要求</div>
+      <div class="def-list">
+        <div class="def-item"><div class="n">月底营业额预测</div><div class="f">¥${money0(m.forecast)}</div><div class="d">线性外推，不含活动订单与节假日波动。</div></div>
+        <div class="def-item"><div class="n">月底真实利润预测</div><div class="f">¥${money0(profitForecast)}</div><div class="d">按当前贡献毛利率推算，非承诺值。</div></div>
+        <div class="def-item"><div class="n">达成真实保本线所需日均营业额</div><div class="f">¥${money0(needDaily)}</div><div class="d">剩余 ${Math.max(0,daysInMonth()-elapsedDays())} 天，用于判断是否需要增量订单。</div></div>
+      </div></div></div>
+  </div>`;
+
+  h+=`<div class="grid g2 mt18">
+    <div class="card"><div class="card-h"><h3>业务板块收入构成</h3><span class="note">营业额占比</span></div>
+      <div class="card-b"><div class="chart-box"><canvas id="dashDonut"></canvas></div>
+      <div class="mini mt14">板块取自销售流水「业务板块」字段；占比＝板块营业额 ÷ 总营业额。</div></div></div>
+    <div class="card"><div class="card-h"><h3>板块贡献毛利对比</h3><span class="note">营业额 − 商品成本</span></div>
+      <div class="card-b"><div class="chart-box"><canvas id="dashBars"></canvas></div>
+      <div class="mini mt14">板块共同变动费用未分摊到单个板块，故此处为板块毛利，不等于板块净利。</div></div></div>
+  </div>`;
+
+  h+=`<div class="grid g2 mt18">
+    <div class="card"><div class="card-h"><h3>成本结构与现金流</h3></div><div class="card-b">
+      <table style="font-size:11.5px"><tbody>
+        <tr><td style="color:var(--sub)">营业额</td><td style="text-align:right;font-weight:600">¥${money(s.revenue)}</td></tr>
+        <tr><td style="color:var(--sub)">商品成本（销售流水）</td><td style="text-align:right">− ¥${money(s.cogs)}</td></tr>
+        <tr><td style="color:var(--sub)">变动费用（费用流水）</td><td style="text-align:right">− ¥${money(s.varExp)}</td></tr>
+        <tr><td style="color:var(--sub)">固定成本（参数表 ${money0(s.fixedSetting)} ＋ 流水 ${money0(s.fixedFlow)}）</td><td style="text-align:right">− ¥${money(s.fixed)}</td></tr>
+        <tr><td style="color:var(--sub)">主理人劳动报酬</td><td style="text-align:right">− ¥${money(s.ownerPay)}</td></tr>
+        <tr style="border-top:2px solid var(--line)"><td style="font-weight:600;color:var(--coffee)">真实经营利润</td><td style="text-align:right;font-weight:700;color:${s.profitAfter<0?'var(--bad)':'var(--good)'}">¥${money(s.profitAfter)}</td></tr>
+      </tbody></table>
+      <div class="hr"></div>
+      <div class="def-list">
+        <div class="def-item"><div class="n">可用资金余额</div><div class="f">¥${money(s.cash)}</div><div class="d">来源：参数设置「可用资金余额」，需主理人手工更新。</div></div>
+        <div class="def-item"><div class="n">在执行订单资金缺口合计</div><div class="f">¥${money(gaps)}</div><div class="d">Σ max(0, 采购预算 − 已收预付款)，仅统计未交付订单。超过可用资金余额时须评估垫资风险。</div></div>
+        <div class="def-item"><div class="n">库存资金占用</div><div class="f">¥${money(iv.amount)}</div><div class="d">Σ 库存数量 × 单位成本；库存周转 ${iv.turnover.toFixed(2)} 次/月（按本月商品成本 ÷ 库存金额估算）。</div></div>
+      </div></div></div>
+    <div class="card"><div class="card-h"><h3>主理人劳动报酬核算</h3></div><div class="card-b">
+      ${ownerRows.length?`<table style="font-size:11.5px"><thead><tr><th style="background:var(--warm);color:var(--coffee)">主理人</th><th style="background:var(--warm);color:var(--coffee)">固定报酬</th><th style="background:var(--warm);color:var(--coffee)">工时报酬</th><th style="background:var(--warm);color:var(--coffee)">合计</th></tr></thead><tbody>
+        ${ownerRows.map(o=>`<tr><td>${esc(o.name)}</td><td>¥${money(o.salary)}</td><td>¥${money(o.hourly)}</td><td style="font-weight:600">¥${money(o.total)}</td></tr>`).join('')}
+        <tr style="border-top:2px solid var(--line)"><td colspan="3" style="font-weight:600">合计计入经营成本</td><td style="font-weight:700">¥${money(s.ownerPay)}</td></tr></tbody></table>`
+        :`<div class="empty"><b>尚未设置主理人报酬参数</b><br>请在下方「经营参数」页签中录入，或在「参数设置」中查看。</div>`}
+      <div class="notice mt14">工时报酬 = 工时单价 × 月投入工时。报酬计入成本后，真实经营利润与真实保本线均会相应变化；不计报酬口径用于衡量门店外部现金流覆盖能力。</div>
+      <div class="hr"></div><div class="section-t">固定成本明细</div>
+      ${fixedDetail.concat(fixedFlow).length?`<table style="font-size:11.5px"><tbody>${fixedDetail.concat(fixedFlow).map(x=>
+        `<tr><td style="color:var(--sub)">${esc(x.n)} <span class="chip n">${x.d}</span></td><td style="text-align:right">¥${money(x.v)}</td></tr>`).join('')}</tbody></table>`
+        :`<div class="mini">尚未录入固定成本项。固定成本参数表为空时，保本线仅反映已录入的费用流水。</div>`}
+    </div></div></div>`;
+
+  h+=`<div class="grid g2 mt18">
+    <div class="card"><div class="card-h"><h3>经营风险预警</h3><span class="note">${risksOf(m).length} 条</span></div><div class="card-b">
+      ${risksOf(m).map(r=>`<div class="risk-item"><div class="ic" style="background:var(--${r.c==='r'?'bad':r.c==='y'?'warn':'good'})"></div>
+        <div class="tx"><span class="chip ${r.c==='r'?'r':r.c==='y'?'y':'g'}">${r.lv}</span> ${r.t}</div></div>`).join('')}
+      <div class="mini mt14">预警由本地规则引擎按固定阈值生成，阈值与触发条件见「数据中心与指标口径」页。预警不构成经营决策，需主理人复核。</div></div></div>
+    <div class="card"><div class="card-h"><h3>AI 经营诊断与改善建议</h3><span class="pill base">本地规则引擎</span></div><div class="card-b">
+      <div class="notice mb14">本模块基于本地数据执行规则化诊断，<b>不调用联网大模型</b>。如需结合外部市场信息的深度诊断，由 WorkBuddy 侧生成后录入复盘记录。</div>
+      <ol class="plain-list">${diagnosisOf(m).map(x=>`<li>${x}</li>`).join('')}</ol>
+      <div class="hr"></div>
+      <div class="section-t">下一周行动清单（自动生成，可一键写入待办）</div>
+      <ul class="plain-list">${actionList(m).map(x=>`<li>${x}</li>`).join('')}</ul>
+      <button class="btn sage sm mt14" onclick="pushActions()">写入「主理人协同与复盘」待办</button>
+    </div></div></div>`;
+
+  h+=`<div class="mt18"><div class="tabs">
+    ${[['fc','固定成本参数'],['ow','主理人报酬参数'],['ex','费用流水'],['sl','销售流水']].map(([k,n])=>
+      `<button class="tab ${(state.tab.dash||'fc')===k?'active':''}" onclick="state.tab.dash='${k}';render()">${n}</button>`).join('')}</div>
+    ${(state.tab.dash||'fc')==='fc'?tableHTML('fixedCosts',{title:'月固定成本参数表',foot:'固定成本按完整月度金额录入；若按周期切换统计区间，系统仍按完整月金额计入，不用日均值折算。'})
+      :(state.tab.dash||'fc')==='ow'?tableHTML('owners',{title:'主理人劳动报酬参数表',foot:'固定劳动报酬 + 工时单价 × 月投入工时 = 计入经营成本的主理人报酬。'})
+      :(state.tab.dash||'fc')==='ex'?tableHTML('expenses',{title:'费用与成本流水',foot:'「变动」计入贡献毛利扣减；「固定」计入固定成本。已在销售流水录入商品成本的，不要在此重复录入。'})
+      :tableHTML('sales',{title:'销售流水',foot:'营业额留空时按 数量 × 单价 自动计算；商品成本为已售商品成本，不含固定费用。'})}</div>`;
+  window.__dashSer=ser;window.__dashSeg=segKeys.map(k=>({n:k,v:s.segMap[k].revenue,p:s.segMap[k].revenue-s.segMap[k].cogs}));
+  return h;
+}
+function renderDashCharts(){
+  const ser=window.__dashSer||[],seg=window.__dashSeg||[];
+  drawLine('dashTrend',ser.map(x=>x.d),[
+    {data:ser.map(x=>x.revenue),color:'#8B9D83',fill:'rgba(139,157,131,.13)'},
+    {data:ser.map(x=>x.profit),color:'#557792',fill:''}
+  ]);
+  drawDonut('dashDonut',seg.length?seg:[{n:'暂无数据',v:0}]);
+  drawBars('dashBars',seg.map(x=>x.n),seg.map(x=>x.p),seg.map((_,i)=>['#8B9D83','#6E8365','#C1A77B','#A98C6A','#557792','#B88235'][i%6]));
+}
+function actionList(s){
+  const out=[];
+  if(s.revenue<s.be2)out.push(`补齐真实经营保本线缺口 ¥${money0(s.be2-s.revenue)}：优先跟进商机库中高评分且已确认的团购机会。`);
+  const iv=inventoryStats();
+  if(iv.low.length)out.push(`评估 ${iv.low.length} 个低于安全库存商品的补货，向多供应商比价后确认采购；采购下单须主理人确认。`);
+  if(iv.slow.length)out.push(`复核 ${iv.slow.length} 个周转偏慢商品的试销结论，考虑组合进礼赠方案或淘汰，不扩大 SKU 数量。`);
+  (DB.opportunities||[]).filter(o=>o.confirm==='待核实').slice(0,3).forEach(o=>out.push(`核实商机「${esc(o.name||'未命名')}」的原文链接与确认状态，未核实前不进入客户触达。`));
+  (DB.orders||[]).filter(o=>!['交付','回款','利润复盘'].includes(o.stage||'')).slice(0,3).forEach(o=>out.push(`推进订单「${esc(o.client||'未命名')}」当前阶段「${o.stage||'未设置'}」，确认预付款与交付计划。`));
+  out.push('汇总本周销售与费用流水，核对指标口径后生成周复盘记录。');
+  return out.slice(0,7);
+}
+function pushActions(){
+  const t=todayStr();const list=actionList(stats(monthRange()));
+  const exist=new Set((DB.tasks||[]).map(x=>x.title));
+  let n=0;list.forEach(x=>{if(!exist.has(x)){DB.tasks=DB.tasks||[];DB.tasks.unshift({id:uid(),date:t,title:x,owner:'',module:'财务',priority:'中',due:'',status:'待办',note:'由经营驾驶舱行动清单生成'});n++;}});
+  commit(()=>{});toast(n?`已写入 ${n} 条待办（重复项已跳过）`:'行动清单已全部存在于待办中');
+}
+
+/* ==================== 02 商业机会雷达 (P0) ==================== */
+const SCORE_META=[{k:'s1',n:'利润潜力',w:25},{k:'s2',n:'订单规模',w:20},{k:'s3',n:'客户可触达性',w:15},
+  {k:'s4',n:'品牌匹配度',w:15},{k:'s5',n:'交付能力',w:15},{k:'s6',n:'资金安全性',w:10}];
+function oppCard(o,variant){
+  const sc=scoreOf(o),bad=(o.confirm==='已确认'&&!String(o.sourceUrl||'').trim());
+  const cls=variant==='confirmed'?'':variant==='inferred'?'bad':'';
+  return `<div class="opp-card" style="${variant==='inferred'?'border-left:3px solid var(--warn)':variant==='confirmed'?'border-left:3px solid var(--good)':'border-left:3px solid var(--warm2)'}">
+    <div class="top"><div class="nm">${esc(o.name||'未命名商机')} ${o.demo?'<span class="chip demo">示例</span>':''}</div>
+      <div class="score">${sc.toFixed(1)}<small> 分</small></div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <span class="chip ${o.confirm==='已确认'?'g':o.confirm==='AI推测'?'y':o.confirm==='待核实'?'b':'n'}">${esc(o.confirm||'未标注')}</span>
+      ${o.type?`<span class="chip n">${esc(o.type)}</span>`:''}
+      ${o.stage?`<span class="chip s">${esc(o.stage)}</span>`:''}
+      ${o.fetched?'<span class="chip b">联网线索</span>':''}
+      ${bad?'<span class="chip r">缺原文链接</span>':''}
+    </div>
+    <div class="bar"><i style="width:${Math.min(100,sc)}%;background:${sc>=70?'var(--sage)':sc>=45?'var(--warn)':'var(--bad)'}"></i></div>
+    <div class="meta">
+      <span>时间 <b>${esc(o.date||'未填写')}</b></span><span>地点 <b>${esc(o.place||'未填写')}</b></span>
+      <span>信息来源 <b>${esc(o.source||'未填写')}</b></span><span>目标客户 <b>${esc(o.client||'未填写')}</b></span>
+      <span>预计数量 <b>${num(o.estQty)} 份</b></span><span>预计利润 <b>¥${money((num(o.estPrice)-num(o.estCost))*num(o.estQty))}</b></span>
+      <span>触达渠道 <b>${esc(o.channel||'未填写')}</b></span><span>筹备周期 <b>${num(o.leadDays)} 天</b></span>
+    </div>
+    <div class="row"><b>需求场景：</b>${esc(o.scenario||'未填写')}</div>
+    <div class="row"><b>推荐方案：</b>${esc(o.plan||'未填写')}</div>
+    <div class="row"><b>风险：</b>${esc(o.risk||'未填写')}</div>
+    <div class="row"><b>下一步：</b>${esc(o.action||'未填写')}</div>
+    <div class="row"><b>原文链接：</b>${o.sourceUrl?`<a href="${esc(o.sourceUrl)}" target="_blank" rel="noopener" title="打开核查">${esc(String(o.sourceUrl).slice(0,52))}…</a>`:'<span style="color:var(--bad)">未提供，不可作为已确认依据</span>'}</div>
+    <div class="opp-foot">
+      <span class="mini">评分：${SCORE_META.map(m=>`${m.n} ${num(o[m.k])||0}`).join(' / ')}</span>
+      <div style="flex:1"></div>
+      <button class="btn sm" onclick="oppDetail('${o.id}')">评分与编辑</button>
+      <button class="btn sm sage" onclick="oppToOrder('${o.id}')">转为订单</button>
+      <button class="btn sm danger" onclick="delRow('opportunities','${o.id}')">删除</button>
+    </div></div>`;
+}
+function renderRadar(){
+  const all=(DB.opportunities||[]).slice();
+  const confirmed=all.filter(o=>o.confirm==='已确认'&&!o.demo);
+  const inferred=all.filter(o=>['待核实','AI推测'].includes(o.confirm)&&!o.demo);
+  const demo=all.filter(o=>o.demo||o.confirm==='示例占位');
+  const tab=state.tab.radar||'board';
+  let h=pageHead('商业机会雷达','主动发现并排序商业机会；已确认活动与 AI 推测需求严格分列，所有条目须标注信息来源与确认状态。','P0');
+  h+=`<div class="notice bad mb14"><b>能力边界与合规要求（必读）：</b>
+    <ul>
+      <li>本系统为浏览器本地单文件应用，<b>自身不具备搜索引擎抓取能力</b>；公开信息检索由 WorkBuddy 定时任务或主理人完成，系统支持从<b>已配置的商机数据源 URL</b> 联网拉取结果（JSON / CSV），拉取后<b>一律标记为「待核实」</b>，须主理人核查原文链接后才能改为「已确认」。</li>
+      <li>数据源需允许跨域读取（CORS）；若拉取失败，可改用 WorkBuddy 生成的 CSV 经「导入数据 → 商业机会库」追加，链路同样保留原文链接与待核实状态。</li>
+      <li><b>「已确认」</b>＝有公开信息源且已填写原文链接；<b>「AI推测」</b>＝基于场景推断的需求，<b>不是已确认活动</b>，不得作为活动事实对外引用或据此联系客户。</li>
+      <li>系统<b>不生成虚构活动、虚构客户与虚构订单</b>。联网拉取结果不自动转为已确认；标为「已确认」但缺少原文链接的条目会被醒目提示，并计入经营风险预警。</li>
+      <li>客户触达、对外发布等动作须由主理人确认后自行执行，系统不代为执行。</li>
+    </ul></div>`;
+  const noSrc=all.filter(o=>o.confirm==='已确认'&&!String(o.sourceUrl||'').trim()).length;
+  h+=`<div class="grid g4 mb14">
+    ${kpi('商机总数',all.filter(o=>!o.demo).length,'不含示例占位记录','k-info')}
+    ${kpi('已确认且可核查',confirmed.filter(o=>String(o.sourceUrl||'').trim()).length,'有公开信息源 + 原文链接','')}
+    ${kpi('待核实 / AI推测',inferred.length,'不得作为活动事实引用','k-warn')}
+    ${kpi('已确认但缺链接',noSrc,'需补录来源后方可触达',noSrc?'k-bad':'')}
+  </div>`;
+  h+=`<div class="tabs">
+    ${[['board','机会排序看板'],['table','全量表格式录入'],['feed','联网检索源'],['tpl','外部检索导入模板']].map(([k,n])=>
+      `<button class="tab ${tab===k?'active':''}" onclick="state.tab.radar='${k}';render()">${n}</button>`).join('')}
+    <div style="flex:1"></div>
+    <button class="btn sm sage" onclick="fetchOppFeeds()">联网更新商机</button>
+    <button class="btn sm" onclick="addRow('opportunities',{confirm:'待核实',stage:'待评估',s1:3,s2:3,s3:3,s4:3,s5:3,s6:3})">+ 新增商机</button>
+    <button class="btn sm" onclick="exportOppBrief()">导出跟进清单</button></div>`;
+
+  if(tab==='board'){
+    const sorted=all.filter(o=>!o.demo&&o.confirm!=='示例占位').sort((a,b)=>scoreOf(b)-scoreOf(a));
+    h+=`<div class="notice mb14"><b>评分模型：</b>综合评分 = Σ（各维度 1–5 分 × 权重）÷ 5 × 100。权重：利润潜力 25%、订单规模 20%、客户可触达性 15%、品牌匹配度 15%、交付能力 15%、资金安全性 10%（分数越高表示资金风险越低）。下方按综合评分降序排列。</div>`;
+    h+=`<div class="section-t">A · 已确认活动信息（${confirmed.length} 条，须有原文链接）</div>`;
+    h+=confirmed.length?`<div class="grid g3 mb14">${confirmed.sort((a,b)=>scoreOf(b)-scoreOf(a)).map(o=>oppCard(o,'confirmed')).join('')}</div>`
+      :`<div class="empty mb14"><b>暂无已确认商机</b><br>录入公开活动信息时须同时填写「信息来源」与「原文链接」。</div>`;
+    h+=`<div class="section-t">B · 待核实 / AI 推测的商业需求（${inferred.length} 条，非活动事实）</div>`;
+    h+=inferred.length?`<div class="grid g3 mb14">${inferred.sort((a,b)=>scoreOf(b)-scoreOf(a)).map(o=>oppCard(o,'inferred')).join('')}</div>`
+      :`<div class="empty mb14"><b>暂无待核实或推测需求</b><br>AI 推测需求须与已确认活动分列，且不得填写虚构的活动名称与客户。</div>`;
+    if(demo.length){
+      h+=`<div class="section-t">C · 示例占位记录（${demo.length} 条，隔离展示）</div>
+        <div class="notice warn mb14">以下为<b>结构占位记录</b>，非真实活动、非真实客户、无可核查原文链接，仅用于演示字段与评分，<b>禁止用于触达或决策</b>。可在「参数设置」中一键清除。</div>
+        <div class="grid g3">${demo.map(o=>oppCard(o,'demo')).join('')}</div>`;
+    }
+  }else if(tab==='table'){
+    h+=`<div class="notice mb14">全字段录入视图。字段：<b>活动名称、时间、地点、信息来源、确认状态、目标客户、需求场景、推荐方案、订单规模、预计利润、触达渠道、筹备周期、风险、下一步行动</b>及六维评分。计算列由系统生成。</div>`;
+    h+=tableHTML('opportunities',{title:'商业机会全量数据表',foot:'「信息确认状态」为必填；选择「已确认」时请同步填写原文链接。综合评分由六维评分自动计算。联网拉取的记录名带「联网」标记，状态强制为「待核实」。'});
+  }else if(tab==='feed'){
+    const feeds=String(DB.settings.oppFeedUrl||'').split(/[\n,，;；]+/).map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x));
+    const fetched=(DB.opportunities||[]).filter(o=>o.fetched);
+    h+=`<div class="grid g2">
+      <div class="card"><div class="card-h"><h3>联网数据源配置</h3><span class="pill base">订阅读取</span></div><div class="card-b">
+        <div class="notice mb14"><b>V1.3 已预置公网商机源及 11 条可核查线索快照。</b>若浏览器因跨域限制无法自动拉取，首屏内容仍由内置快照保证；后续更新可点「立即拉取」或走 CSV 导入。<br>系统只<b>读取数据源</b>，不自行搜索网页。数据源由 WorkBuddy 定时任务生成并发布为可访问 URL，或由主理人自建；支持 JSON 数组 / <code>{opportunities:[…]}</code> / 逗号或 Tab 分隔 CSV。多个地址可换行填写。</div>
+        <div class="field"><label>数据源 URL（仅 http/https，每行一个）</label><textarea id="feedUrlBox" placeholder="https://example.com/opp-feed.json">${esc(DB.settings.oppFeedUrl||'')}</textarea>
+          <div class="hint" style="color:var(--bad)"><b>本机路径（D:/…、C:/…、\\服务器\…）不能填在这里</b>，浏览器禁止网页读取本地磁盘；本地 CSV 请点下方「导入本地 CSV」。「YYYY-MM-DD」是日期占位符，须替换为实际日期（如 2026-12-08）。</div></div>
+        <div class="frow mt14">
+          <div class="field"><label>打开系统时自动拉取</label><select id="feedAutoBox"><option value="否" ${DB.settings.oppFeedAuto!=='是'?'selected':''}>否（仅手动）</option><option value="是" ${DB.settings.oppFeedAuto==='是'?'selected':''}>是</option></select></div>
+          <div class="field"><label>最近拉取</label><input value="${esc(DB.settings.oppFeedLast||'尚未拉取')}" readonly></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn sage" onclick="saveFeedSettings()">保存配置</button>
+          <button class="btn primary" onclick="fetchOppFeeds()">立即拉取</button>
+          <button class="btn" onclick="openImport()">导入本地 CSV</button>
+        </div>
+        <div class="mini mt14">当前已配置 <b>${feeds.length}</b> 个数据源；本地已拉取 <b>${fetched.length}</b> 条联网商机（均为待核实）。</div>
+      </div></div>
+      <div class="card"><div class="card-h"><h3>拉取规则与失败处理</h3></div><div class="card-b">
+        <ul class="plain-list">
+          <li><b>不自动确认：</b>所有拉取记录强制写入「待核实」，即使来源自称已确认；改为「已确认」必须由主理人核查原文链接后手动操作。</li>
+          <li><b>去重：</b>按「原文链接 + 名称 + 活动日期」去重，避免每日重复入库。</li>
+          <li><b>缺链接：</b>无原文链接的记录仍会入库，但风险字段标注「原文链接缺失」，不可作为已确认依据。</li>
+          <li><b>路径限制：</b>本机路径（D:/…、C:/…、共享目录）无法在联网拉取中使用，浏览器禁止网页读取本地磁盘；本地文件一律走「导入本地 CSV」。</li>
+          <li><b>跨域限制：</b>数据源未开启 CORS 时浏览器无法读取；此时改用 WorkBuddy 生成的 CSV 文件，经「导入数据 → 商业机会库」追加。</li>
+          <li><b>不代为执行：</b>系统不自动联系客户、不自动发布内容、不自动下单。</li>
+        </ul>
+        <div class="hr"></div><div class="section-t">数据源 JSON 最小示例</div>
+        <pre style="font-size:10.5px;line-height:1.6;white-space:pre-wrap;background:var(--warm);padding:10px;border-radius:8px">[{"name":"公开活动名称","date":"2027-01-18","place":"镇江","source":"发布机构","sourceUrl":"https://…","type":"演唱会/音乐节","scenario":"应援伴手礼","estQty":200,"estPrice":68,"estCost":38}]</pre>
+        <div class="notice warn mt14">拉取结果仅作为<b>线索</b>。活动是否真实、是否适合承接，须主理人核对原文后决定；示例数据与联网线索在机会看板中分区展示。</div>
+      </div></div></div>`;
+    h+=`<div class="card mt18"><div class="card-h"><h3>已拉取联网线索</h3><span class="note">${fetched.length} 条</span></div><div class="card-b">
+      ${fetched.length?`<div class="tbl-wrap"><table><thead><tr><th style="background:var(--coffee)">名称</th><th style="background:var(--coffee)">来源 / 链接</th><th style="background:var(--coffee)">状态</th><th style="background:var(--coffee)">拉取时间</th><th style="background:var(--coffee)">操作</th></tr></thead><tbody>
+        ${fetched.slice().reverse().map(o=>`<tr><td>${esc(o.name||'未命名')}</td><td>${esc(o.source||'联网数据源')}<br><span class="mini">${o.sourceUrl?esc(String(o.sourceUrl).slice(0,46))+'…':'未提供原文链接'}</span></td>
+          <td><span class="chip y">待核实</span></td><td class="mini">${esc(o.feedAt||'')}</td>
+          <td><button class="btn sm" onclick="oppDetail('${o.id}')">核实与编辑</button></td></tr>`).join('')}
+      </tbody></table></div>`:`<div class="empty"><b>尚未拉取联网线索</b><br>配置数据源 URL 后点击「立即拉取」，或使用 WorkBuddy 生成的 CSV 导入。</div>`}
+    </div></div>`;
+  }else{
+    h+=`<div class="grid g2">
+      <div class="card"><div class="card-h"><h3>外部检索结果导入模板</h3></div><div class="card-b">
+        <div class="notice mb14">由 WorkBuddy 定时任务检索公开信息后，按下表字段整理为 CSV，主理人<b>逐条核实原文链接与活动真实性</b>，再通过「导入」追加到「商业机会库」。<b>未核实条目一律填「待核实」或「AI推测」。</b></div>
+        <table style="font-size:11.5px"><thead><tr><th style="background:var(--coffee)">字段键</th><th style="background:var(--coffee)">含义</th><th style="background:var(--coffee)">填写要求</th></tr></thead><tbody>
+        ${[['name','活动 / 机会名称','公开活动须与原文一致；推测需求须显式标注「推测」'],
+           ['date','活动时间','YYYY-MM-DD，未公布则留空'],['place','地点','城市 / 场馆'],
+           ['source','信息来源','发布机构或媒体名称'],['sourceUrl','原文链接','可核查的完整 URL，禁止编造'],
+           ['confirm','信息确认状态','已确认 / 待核实 / AI推测'],
+           ['client','潜在目标客户','不得虚构具体客户名称；可写客户类型'],
+           ['scenario','需求场景','批量礼赠 / 应援 / 活动伴手礼等'],
+           ['estQty','预计数量(份)','估算值，须标注为估算'],['estPrice','预计单价(¥)','参考现有商品定价'],
+           ['estCost','预计单份成本(¥)','由商品档案成本推算'],['leadDays','筹备周期(天)','倒推至活动日'],
+           ['risk','风险','交付 / 授权 / 资金 / 信息真实性']].map(x=>`<tr><td><code>${x[0]}</code></td><td>${x[1]}</td><td style="color:var(--sub)">${x[2]}</td></tr>`).join('')}
+        </tbody></table>
+        <button class="btn sage sm mt14" onclick="downloadOppTpl()">下载 CSV 模板</button>
+      </div></div>
+      <div class="card"><div class="card-h"><h3>机会类型与筹备节奏</h3></div><div class="card-b">
+        <ul class="plain-list">
+          ${OPP_TYPE.map(t=>`<li><b>${t}</b></li>`).join('')}
+        </ul>
+        <div class="hr"></div>
+        <div class="section-t">节前 / 活动前 30 天启动项</div>
+        <ul class="plain-list">
+          <li>确认活动信息真实性与原文来源。</li>
+          <li>从现有商品档案组合 2–3 套礼赠方案，测算单份成本。</li>
+          <li>核对供应商起订量、交付周期与定制能力。</li>
+          <li>检查明星肖像、名称、官方标识等受保护素材的授权状态。</li>
+          <li>确定预付款比例，评估资金占用与垫资风险。</li>
+          <li>生成营销内容计划，发布前由主理人审核。</li>
+        </ul>
+        <div class="notice mt14">系统不自动生成效果图；视觉方案以文字建议与现有商品图片为准。涉及受保护素材时，「礼赠产品与新品策划」模块提供授权合规检查字段。</div>
+      </div></div></div>`;
+  }
+  return h;
+}
+function downloadOppTpl(){
+  const cols=['name','type','date','place','confirm','source','sourceUrl','client','scenario','plan','estQty','estPrice','estCost','channel','leadDays','risk','action','stage','s1','s2','s3','s4','s5','s6'];
+  download(`商机导入模板_${VERSION}.csv`,cols.join(',')+'\n'+cols.map(()=>'').join(','),'text/csv;charset=utf-8');
+  toast('CSV 模板已下载');
+}
+function saveFeedSettings(){
+  const box=$('#feedUrlBox'),auto=$('#feedAutoBox');if(!box)return;
+  DB.settings.oppFeedUrl=box.value.trim();
+  DB.settings.oppFeedAuto=auto?auto.value:'否';
+  saveDB(true);render();toast('商机数据源配置已保存');
+}
+function pickFeedRow(raw){
+  const r={};
+  SCHEMA.opportunities.fields.filter(c=>c.t!=='calc'&&c.t!=='image').forEach(c=>{
+    let v=raw&&raw[c.k];
+    if(v===undefined&&raw)v=raw[c.n];
+    if(v===undefined&&c.k==='sourceUrl'&&raw)v=raw.url||raw.link;
+    if(v!==undefined)r[c.k]=c.t==='number'?num(v):String(v);
+  });
+  return r;
+}
+async function fetchOppFeeds(silent){
+  const raw=String(DB.settings.oppFeedUrl||'').trim();
+  const allParts=raw.split(/[\n,，;；]+/).map(x=>x.trim()).filter(Boolean);
+  const localHits=allParts.filter(x=>/^[A-Za-z]:[\\/]/.test(x)||/^\\\\/.test(x)||x.startsWith('./'));
+  const urls=allParts.filter(x=>/^https?:\/\//i.test(x));
+  if(!urls.length){if(!silent)toast(localHits.length?'检测到本机路径，浏览器无法联网读取；请改用「导入本地 CSV」，此处仅填 http/https URL':'请先配置 http/https 数据源 URL','err');return 0;}
+  if(typeof fetch!=='function'){if(!silent)toast('当前环境不支持联网读取，请改用 CSV 导入','err');return 0;}
+  let added=0;const errors=[];
+  const seen=new Set((DB.opportunities||[]).map(o=>[o.sourceUrl||'',o.name||'',o.date||''].join('|')));
+  for(const url of urls){
+    try{
+      const ctl=typeof AbortController==='function'?new AbortController():null;
+      const tm=setTimeout(()=>{if(ctl)ctl.abort();},9000);
+      const res=await fetch(url,{signal:ctl?ctl.signal:undefined,cache:'no-store'});
+      clearTimeout(tm);
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      const text=await res.text(),trimmed=String(text).trim();
+      let rows=[];
+      if(trimmed.startsWith('{')||trimmed.startsWith('[')){
+        const j=JSON.parse(trimmed);
+        rows=Array.isArray(j)?j:(j.opportunities||j.items||j.data||[]);
+      }else rows=mapRows('opportunities',parseDelimited(String(text)));
+      if(!Array.isArray(rows))throw new Error('数据结构不支持');
+      rows.forEach(rawRow=>{
+        const r=pickFeedRow(rawRow);
+        if(!String(r.name||'').trim())return;
+        const key=[r.sourceUrl||'',r.name||'',r.date||''].join('|');
+        if(seen.has(key))return;seen.add(key);
+        const clean=Object.assign({},r,{id:uid(),demo:false,fetched:true,
+          feedAt:new Date().toLocaleString('zh-CN',{hour12:false}),
+          confirm:'待核实',stage:'待评估',
+          source:String(r.source||'联网数据源').slice(0,80),
+          risk:String(r.risk||'')+(r.sourceUrl?'':'；原文链接缺失，禁止核实为已确认')});
+        SCORE_META.forEach(m=>{clean[m.k]=(r[m.k]===undefined||r[m.k]==='')?3:Math.max(0,Math.min(5,num(r[m.k])));});
+        (DB.opportunities=DB.opportunities||[]).unshift(clean);added++;
+      });
+    }catch(e){errors.push(url.slice(0,36)+'：'+e.message);}
+  }
+  if(added){DB.settings.oppFeedLast=new Date().toLocaleString('zh-CN',{hour12:false});saveDB(true);}
+  if(!silent)render();
+  if(!silent){
+    if(added)toast(`已拉取 ${added} 条联网线索，全部标记为「待核实」`);
+    else if(errors.length)toast('拉取失败：'+errors[0]+'；可改用 WorkBuddy 生成的 CSV 导入','err');
+    else toast('未发现新增商机（已按链接+名称+日期去重）');
+  }
+  return added;
+}
+function exportOppBrief(){
+  const list=(DB.opportunities||[]).filter(o=>!o.demo&&o.confirm!=='示例占位').sort((a,b)=>scoreOf(b)-scoreOf(a));
+  const L=[`精品小店智能经营中心 ${VERSION} · 商业机会跟进清单`,`生成时间：${new Date().toLocaleString('zh-CN',{hour12:false})}`,
+    '说明：已确认活动须有可核查原文链接；待核实 / AI推测条目不是活动事实，不得据此联系客户。',''];
+  list.forEach((o,i)=>{L.push(`${i+1}. [${o.confirm}] ${o.name||'未命名'} ｜评分 ${scoreOf(o).toFixed(1)}`);
+    L.push(`   时间 ${o.date||'未填写'} ｜地点 ${o.place||'未填写'} ｜来源 ${o.source||'未填写'} ｜链接 ${o.sourceUrl||'未提供'}`);
+    L.push(`   目标客户 ${o.client||'未填写'} ｜场景 ${o.scenario||'未填写'} ｜方案 ${o.plan||'未填写'}`);
+    L.push(`   预计 ${num(o.estQty)} 份 ｜预计利润 ¥${money((num(o.estPrice)-num(o.estCost))*num(o.estQty))} ｜筹备 ${num(o.leadDays)} 天`);
+    L.push(`   触达渠道 ${o.channel||'未填写'} ｜风险 ${o.risk||'未填写'}`);
+    L.push(`   下一步 ${o.action||'未填写'}`);L.push('');});
+  L.push('对外发布与客户联系须由主理人确认后自行执行。');
+  download(`商机跟进清单_${VERSION}_${todayStr()}.txt`,L.join('\n'));toast('跟进清单已导出');
+}
+function oppDetail(id){
+  const o=(DB.opportunities||[]).find(x=>x.id===id);if(!o)return;
+  const sc=scoreOf(o);
+  $('#modalRoot').innerHTML=`<div class="mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(720px,100%)">
+    <div class="modal-h"><h3>商机评分与编辑 · ${esc(o.name||'未命名')}</h3><button class="btn sm" onclick="closeModal()">关闭</button></div>
+    <div class="modal-b">
+      <div class="notice ${o.confirm==='AI推测'?'warn':''} mb14">当前确认状态：<b>${esc(o.confirm||'未标注')}</b>。${o.confirm==='AI推测'?'该项为推测需求，不是已确认活动，不得作为活动事实引用。':''}${o.confirm==='已确认'&&!o.sourceUrl?'<b style="color:var(--bad)">该条目标为已确认但缺少原文链接，须补录。</b>':''}</div>
+      <div class="frow">
+        <div class="field"><label>活动 / 机会名称 <b>*</b></label><input id="od_name" value="${esc(o.name)}"></div>
+        <div class="field"><label>信息确认状态 <b>*</b></label><select id="od_confirm">${CONFIRM.map(x=>`<option ${o.confirm===x?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div class="field"><label>信息来源</label><input id="od_source" value="${esc(o.source)}"></div>
+        <div class="field"><label>可核查原文链接</label><input id="od_url" placeholder="https://…" value="${esc(o.sourceUrl)}"></div>
+        <div class="field"><label>活动时间</label><input type="date" id="od_date" value="${esc(o.date)}"></div>
+        <div class="field"><label>地点</label><input id="od_place" value="${esc(o.place)}"></div>
+        <div class="field"><label>潜在目标客户</label><input id="od_client" value="${esc(o.client)}"></div>
+        <div class="field"><label>客户触达渠道</label><input id="od_channel" value="${esc(o.channel)}"></div>
+        <div class="field"><label>预计数量(份)</label><input type="number" id="od_qty" value="${esc(o.estQty)}"></div>
+        <div class="field"><label>预计单价 / 单份成本 (¥)</label><div style="display:flex;gap:8px"><input type="number" id="od_price" value="${esc(o.estPrice)}"><input type="number" id="od_cost" value="${esc(o.estCost)}"></div></div>
+        <div class="field"><label>筹备周期(天)</label><input type="number" id="od_lead" value="${esc(o.leadDays)}"></div>
+        <div class="field"><label>跟进阶段</label><select id="od_stage">${['待评估','跟进中','已报价','已转化','已放弃'].map(x=>`<option ${o.stage===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label>需求场景 / 推荐产品方案</label><textarea id="od_scenario" placeholder="需求场景">${esc(o.scenario)}</textarea>
+        <textarea id="od_plan" style="margin-top:8px" placeholder="推荐产品方案">${esc(o.plan)}</textarea></div>
+      <div class="field"><label>风险 / 下一步行动建议</label><textarea id="od_risk">${esc(o.risk)}</textarea>
+        <textarea id="od_action" style="margin-top:8px">${esc(o.action)}</textarea></div>
+      <div class="hr"></div><div class="section-t">六维评分（1–5 分）· 当前综合评分 <span style="font-family:Georgia,serif;color:var(--sage2)">${sc.toFixed(1)}</span></div>
+      <div class="grid g3">${SCORE_META.map(m=>`<div class="field" style="margin:0"><label>${m.n}（权重 ${m.w}%）</label>
+        <input type="number" min="0" max="5" step="1" id="od_${m.k}" value="${num(o[m.k])}"></div>`).join('')}</div>
+      <div class="mini mt14">综合评分 = Σ（维度分 × 权重）÷ 5 × 100。资金安全性分数越高表示垫资风险越低。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveOpp('${id}')">保存商机</button></div>
+  </div></div>`;
+}
+function saveOpp(id){
+  const o=DB.opportunities.find(x=>x.id===id);if(!o)return;
+  const g=k=>document.getElementById('od_'+k).value;
+  Object.assign(o,{name:g('name'),confirm:g('confirm'),source:g('source'),sourceUrl:g('url'),date:g('date'),place:g('place'),
+    client:g('client'),channel:g('channel'),estQty:num(g('qty')),estPrice:num(g('price')),estCost:num(g('cost')),
+    leadDays:num(g('lead')),stage:g('stage'),scenario:g('scenario'),plan:g('plan'),risk:g('risk'),action:g('action')});
+  SCORE_META.forEach(m=>o[m.k]=Math.max(0,Math.min(5,num(g(m.k)))));
+  if(o.confirm==='已确认'&&!String(o.sourceUrl||'').trim())toast('已保存，但该条目标为已确认且缺少原文链接，请补录','err');
+  commit(()=>{});closeModal();toast('商机已保存');
+}
+function oppToOrder(id){
+  const o=(DB.opportunities||[]).find(x=>x.id===id);if(!o)return;
+  if(o.demo||o.confirm==='示例占位'){toast('示例占位记录不能转为订单','err');return;}
+  if(o.confirm==='AI推测'||o.confirm==='待核实'){
+    confirmBox('信息未核实','该商机确认状态为<b>'+esc(o.confirm)+'</b>，不是已确认活动信息。<br>仍要基于该推测需求创建内部测算草稿吗？草稿<b>不得用于对外报价或客户联系</b>。',()=>createOrderFromOpp(o));
+  }else if(o.confirm==='已确认'&&!String(o.sourceUrl||'').trim()){
+    confirmBox('缺少原文链接','该商机制标为已确认但<b>未提供可核查原文链接</b>。建议先补录来源。<br>继续创建仅生成内部测算草稿。',()=>createOrderFromOpp(o));
+  }else createOrderFromOpp(o);
+}
+function createOrderFromOpp(o){
+  const r={id:uid(),client:o.client||o.name||'',oppId:o.id,contact:'',budget:num(o.estQty)*num(o.estPrice),
+    demand:o.scenario||'',scheme:o.plan||'',qty:num(o.estQty),unitPrice:num(o.estPrice),unitCost:num(o.estCost),
+    extraCost:0,prepayRate:30,prepay:0,stage:'商机识别',planDeliver:'',actualDeliver:'',actualRevenue:0,actualCost:0,
+    owner:'',note:`由商机「${o.name||''}」转入；确认状态 ${o.confirm||''}；原文链接 ${o.sourceUrl||'未提供'}`};
+  DB.orders=DB.orders||[];DB.orders.unshift(r);
+  o.stage='已转化';
+  saveDB(true);closeModal();state.module='order';render();
+  toast('已生成订单草稿，请补全需求确认、成本与预付款信息');
+}
+
+/* ==================== 03 团购与定制订单管理 (P0) ==================== */
+const KCOLS=[
+  {n:'商机 / 需求确认',s:['商机识别','客户沟通','需求确认'],c:'b'},
+  {n:'方案与报价',s:['产品方案','成本测算','报价'],c:'s'},
+  {n:'预付款与采购',s:['预付款','采购','样品确认'],c:'y'},
+  {n:'制作与交付',s:['批量制作','质量检查','交付'],c:'r'},
+  {n:'回款与复盘',s:['回款','利润复盘'],c:'g'}
+];
+function orderFlags(o){
+  const rev=num(o.qty)*num(o.unitPrice);
+  const est=rev-num(o.qty)*num(o.unitCost)-num(o.extraCost);
+  const mg=safeDiv(est,rev);
+  const budget=num(o.qty)*num(o.unitCost)+num(o.extraCost);
+  const gap=Math.max(0,budget-num(o.prepay));
+  const f=[];
+  if(rev>0&&mg<0.15)f.push({t:`低利润 ${pct(mg)}`,c:'y'});
+  if(num(o.prepayRate)<30&&budget>3000&&!['交付','回款','利润复盘'].includes(o.stage||''))f.push({t:'垫资风险',c:'r'});
+  if(gap>0&&gap>num(DB.settings.cashReserve)&&num(DB.settings.cashReserve)>0)f.push({t:'资金缺口超余额',c:'r'});
+  if(o.planDeliver&&o.planDeliver<todayStr()&&!['交付','回款','利润复盘'].includes(o.stage||''))f.push({t:'交付延期',c:'r'});
+  if(num(o.prepay)>0&&num(o.prepay)<budget*.3)f.push({t:'预付款不足',c:'y'});
+  return {est,mg,budget,gap,f};
+}
+function renderOrder(){
+  const showDemo=DB.meta.demoMode===true;
+  const demo=(DB.orders||[]).filter(o=>o.demo);
+  const os=showDemo?(DB.orders||[]):(DB.orders||[]).filter(o=>!o.demo);
+  const totalRev=sum(os,o=>num(o.qty)*num(o.unitPrice));
+  const totalEst=sum(os,o=>orderFlags(o).est);
+  const totalGap=sum(os.filter(o=>!['交付','回款','利润复盘'].includes(o.stage||'')),o=>orderFlags(o).gap);
+  const lowCnt=os.filter(o=>orderFlags(o).f.some(x=>x.t.startsWith('低利润'))).length;
+  const riskCnt=os.filter(o=>orderFlags(o).f.some(x=>x.c==='r')).length;
+  const tab=state.tab.order||'kanban';
+  let h=pageHead('团购与定制订单管理','从商机识别到利润复盘的全过程管理；重点识别低利润订单、交付风险与垫资风险。','P0');
+  if(showDemo&&demo.length)h+=`<div class="notice warn mb14"><b>演示模式：</b>看板、KPI、成本测算与交付计划均包含 ${demo.length} 条示例订单（带「示例」标记），<b>禁止用于真实决策</b>；清除示例后自动恢复仅统计真实订单。</div>`;
+  h+=`<div class="notice mb14"><b>标准流程（14 阶段）：</b>${ORDER_STAGES.map((x,i)=>`${i+1}.${x}`).join(' → ')}<br>
+    订单数据联动：商机「转为订单」自动生成草稿；订单交付后可在「销售流水」登记营业额与商品成本，供经营驾驶舱统计。</div>`;
+  h+=`<div class="grid g4 mb14">
+    ${kpi('在执行订单',os.filter(o=>o.stage!=='利润复盘').length,'不含已复盘订单','' )}
+    ${kpi('订单营业额合计','¥'+money0(totalRev),'Σ 数量 × 报价单价','k-info')}
+    ${kpi('预估贡献利润','¥'+money0(totalEst),'Σ（营业额 − 商品成本 − 附加成本）','' )}
+    ${kpi('资金缺口合计','¥'+money0(totalGap),'Σ max(0, 采购预算 − 已收预付款)',totalGap>0?'k-warn':'')}
+  </div><div class="grid g4 mb14">
+    ${kpi('低利润订单',lowCnt,'预估利润率 < 15%',lowCnt?'k-warn':'')}
+    ${kpi('高风险订单',riskCnt,'垫资 / 延期 / 资金缺口超余额',riskCnt?'k-bad':'')}
+    ${kpi('待交付订单',os.filter(o=>!['交付','回款','利润复盘'].includes(o.stage||'')).length,'需跟踪交付计划','k-info')}
+    ${kpi('预估/实际偏差合计','¥'+money0(sum(os,o=>orderFlags(o).est-(num(o.actualRevenue)-num(o.actualCost)))),'仅统计已录入实际数据的订单','k-info')}
+  </div>`;
+  h+=`<div class="tabs">
+    ${[['kanban','阶段看板'],['table','全量订单表'],['calc','成本测算与报价']].map(([k,n])=>
+      `<button class="tab ${tab===k?'active':''}" onclick="state.tab.order='${k}';render()">${n}</button>`).join('')}
+    <div style="flex:1"></div><button class="btn sm sage" onclick="addRow('orders',{stage:'商机识别',prepayRate:30})">+ 新增订单</button></div>`;
+  if(tab==='kanban'){
+    h+=`<div class="kanban">${KCOLS.map(col=>{
+      const list=os.filter(o=>col.s.includes(o.stage||'商机识别'));
+      return `<div class="kcol"><h4>${col.n}<em>${list.length}</em></h4>
+        ${list.length?list.map(o=>{const F=orderFlags(o);return `<div class="kcard">
+          <div class="t">${esc(o.client||'未命名订单')}</div>
+          <div class="m">${num(o.qty)} 份 × ¥${money(num(o.unitPrice))} ＝ <b>¥${money(num(o.qty)*num(o.unitPrice))}</b></div>
+          <div class="m">阶段：${esc(o.stage||'商机识别')} ｜ 预付款 ¥${money(num(o.prepay))}</div>
+          <div class="f">${F.f.length?F.f.map(x=>`<span class="chip ${x.c}">${x.t}</span>`).join(''):'<span class="chip g">无预警</span>'}
+            ${o.demo?'<span class="chip demo">示例</span>':''}</div>
+          <div class="f"><button class="btn sm" onclick="orderDetail('${o.id}')">详情 / 成本</button>
+            <button class="btn sm" onclick="advanceStage('${o.id}',1)">推进 →</button></div>
+        </div>`;}).join(''):'<div class="mini" style="padding:8px;color:var(--muted)">暂无订单</div>'}</div>`;
+    }).join('')}</div>`;
+    if(!showDemo&&demo.length)h+=`<div class="notice warn mt14">另有 ${demo.length} 条<b>示例占位订单</b>（非真实订单），当前不参与看板统计。载入演示数据后即可在看板中查看。<button class="btn sm" style="margin-left:8px" onclick="clearDemo()">清除示例</button></div>`;
+  }else if(tab==='table'){
+    h+=`<div class="notice mb14">表格内所有字段可直接编辑。计算列：<b>订单营业额、预估贡献利润、预估利润率、采购预算、资金缺口、实际利润、预估/实际偏差</b>。公式见「数据中心与指标口径」页。</div>`;
+    h+=tableHTML('orders',{title:'团购与定制订单全量表',foot:'低利润订单（预估利润率<15%）、预付款比例<30%、计划交付日过期，将在阶段看板中自动标记。'});
+  }else{
+    h+=`<div class="grid g2">
+      <div class="card"><div class="card-h"><h3>单份与批量成本测算</h3></div><div class="card-b">
+        <div class="notice mb14">选择订单后系统按<b>数量 × 单份成本 ＋ 附加成本</b>测算采购预算，并生成对外报价单与内部成本测算表。<b>文件仅供主理人审核，系统不代为发送、不代为下单。</b></div>
+        <div class="field"><label>选择订单</label><select id="calcSel" onchange="renderCalcPreview()">${os.length?os.map(o=>`<option value="${o.id}">${esc(o.client||'未命名')} · ${num(o.qty)} 份</option>`).join(''):'<option value="">暂无订单</option>'}</select></div>
+        <div id="calcPreview"></div>
+      </div></div>
+      <div class="card"><div class="card-h"><h3>交付计划与任务分工</h3></div><div class="card-b">
+        <div class="notice mb14">交付计划按订单「计划交付日」倒排。任务分工记录在「主理人协同与复盘」模块的待办表中，按关联模块筛选。</div>
+        <div id="deliverPlan"></div>
+      </div></div></div>`;
+    setTimeout(()=>{renderCalcPreview();renderDeliverPlan();},0);
+  }
+  return h;
+}
+function renderCalcPreview(){
+  const el=$('#calcPreview');if(!el)return;
+  const sel=$('#calcSel');const id=sel?sel.value:'';
+  const o=(DB.orders||[]).find(x=>x.id===id);
+  if(!o){el.innerHTML='<div class="empty"><b>请先新增订单</b><br>或在「阶段看板」中由商机转入。</div>';return;}
+  const F=orderFlags(o);
+  el.innerHTML=`<table style="font-size:11.5px"><tbody>
+    <tr><td style="color:var(--sub)">客户 / 项目</td><td style="text-align:right;font-weight:600">${esc(o.client||'未命名')}</td></tr>
+    <tr><td style="color:var(--sub)">数量 × 报价单价</td><td style="text-align:right">${num(o.qty)} × ¥${money(num(o.unitPrice))}</td></tr>
+    <tr><td style="color:var(--sub)">订单营业额</td><td style="text-align:right">¥${money(num(o.qty)*num(o.unitPrice))}</td></tr>
+    <tr><td style="color:var(--sub)">商品成本（数量 × 单份成本）</td><td style="text-align:right">− ¥${money(num(o.qty)*num(o.unitCost))}</td></tr>
+    <tr><td style="color:var(--sub)">附加成本（包装 / 定制 / 物流）</td><td style="text-align:right">− ¥${money(num(o.extraCost))}</td></tr>
+    <tr style="border-top:2px solid var(--line)"><td style="font-weight:600">预估贡献利润</td><td style="text-align:right;font-weight:700">¥${money(F.est)}（${pct(F.mg)}）</td></tr>
+    <tr><td style="color:var(--sub)">采购预算 / 资金占用</td><td style="text-align:right">¥${money(F.budget)}</td></tr>
+    <tr><td style="color:var(--sub)">已收预付款（${num(o.prepayRate)}%）</td><td style="text-align:right">¥${money(num(o.prepay))}</td></tr>
+    <tr><td style="color:var(--sub)">资金缺口</td><td style="text-align:right;color:${F.gap>0?'var(--bad)':'var(--good)'}">¥${money(F.gap)}</td></tr>
+  </tbody></table>
+  <div class="hr"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn sm sage" onclick="downloadQuote('${o.id}','out')">下载对外报价单</button>
+    <button class="btn sm" onclick="downloadQuote('${o.id}','in')">下载内部成本测算表</button>
+    <button class="btn sm" onclick="orderDetail('${o.id}')">打开订单详情</button>
+  </div>
+  <div class="notice ${F.mg<0.15?'warn':''} mt14">${F.mg<0.15?`<b>低利润订单提示：</b>预估利润率 ${pct(F.mg)} 低于 15% 关注阈值，需复核定价或成本后再决定是否承接。`:'预估利润率处于关注阈值以上。'}
+    ${F.gap>0?`资金缺口 ¥${money(F.gap)}，建议提高预付款比例或分批采购。`:''}</div>`;
+}
+function renderDeliverPlan(){
+  const el=$('#deliverPlan');if(!el)return;
+  const os=(DB.orders||[]).filter(o=>(DB.meta.demoMode===true||!o.demo)&&!['利润复盘'].includes(o.stage||''));
+  if(!os.length){el.innerHTML='<div class="empty">暂无在执行订单</div>';return;}
+  el.innerHTML=os.slice(0,8).map(o=>{const F=orderFlags(o);const late=o.planDeliver&&o.planDeliver<todayStr()&&!['交付','回款','利润复盘'].includes(o.stage||'');
+    return `<div class="risk-item"><div class="ic" style="background:${late?'var(--bad)':F.gap>0?'var(--warn)':'var(--sage)'}"></div>
+      <div class="tx"><b>${esc(o.client||'未命名')}</b> · ${num(o.qty)} 份 · 计划交付 ${esc(o.planDeliver||'未设置')} · 主责 ${esc(o.owner||'未分配')}<br>
+      当前阶段「${esc(o.stage||'未设置')}」｜${late?'<span class="chip r">已延期</span>':''}${F.gap>0?`<span class="chip y">待补资金 ¥${money0(F.gap)}</span>`:''}</div></div>`;}).join('')
+    +`<button class="btn sm mt14" onclick="go('team')">前往待办与分工</button>`;
+}
+function downloadQuote(id,type){
+  const o=(DB.orders||[]).find(x=>x.id===id);if(!o)return;
+  const rev=num(o.qty)*num(o.unitPrice),F=orderFlags(o),L=[];
+  if(type==='out'){
+    L.push('礼品定制报价单',`门店：${DB.meta.storeName}`,`生成日期：${todayStr()}`,'');
+    L.push(`客户：${o.client||'—'}`,`项目：${o.scheme||o.demand||'礼品定制'}`,'');
+    L.push('— 报价明细 —',`品项：${o.scheme||'定制礼盒'}`,`数量：${num(o.qty)} 份`,`单价：¥${money(num(o.unitPrice))}`,`合计：¥${money(rev)}`,'');
+    L.push(`预付款比例：${num(o.prepayRate)}%（¥${money(rev*num(o.prepayRate)/100)}）`,`计划交付日期：${o.planDeliver||'待双方确认'}`,'');
+    L.push('说明：本报价单由内部系统生成，须经主理人审核并盖章／签名后对外发送；系统不代为发送。');
+    download(`报价单_${esc((o.client||'客户').replace(/[\\/:*?"<>|]/g,''))}_${todayStr()}.txt`,L.join('\n'));
+  }else{
+    L.push('订单内部成本测算表（不对外）',`订单：${o.client||'—'}　生成：${todayStr()}`,'');
+    L.push(`数量：${num(o.qty)} 份　报价单价：¥${money(num(o.unitPrice))}　营业额：¥${money(rev)}`);
+    L.push(`单份商品成本：¥${money(num(o.unitCost))}　商品成本合计：¥${money(num(o.qty)*num(o.unitCost))}`);
+    L.push(`附加成本：¥${money(num(o.extraCost))}　采购预算合计：¥${money(F.budget)}`);
+    L.push(`预估贡献利润：¥${money(F.est)}　预估利润率：${pct(F.mg)}`);
+    L.push(`已收预付款：¥${money(num(o.prepay))}　资金缺口：¥${money(F.gap)}`);
+    if(num(o.actualRevenue)>0||num(o.actualCost)>0){
+      L.push('',`实际回款：¥${money(num(o.actualRevenue))}　实际总成本：¥${money(num(o.actualCost))}`);
+      L.push(`实际利润：¥${money(num(o.actualRevenue)-num(o.actualCost))}　预估/实际偏差：¥${money((num(o.actualRevenue)-num(o.actualCost))-F.est)}`);
+    }
+    L.push('','风险标记：'+ (F.f.length?F.f.map(x=>x.t).join('、'):'无'));
+    download(`成本测算_${esc((o.client||'订单').replace(/[\\/:*?"<>|]/g,''))}_${todayStr()}.txt`,L.join('\n'));
+  }
+  toast(type==='out'?'对外报价单已生成（须主理人审核后发送）':'内部成本测算表已下载');
+}
+function advanceStage(id,dir){
+  const o=(DB.orders||[]).find(x=>x.id===id);if(!o)return;
+  const i=ORDER_STAGES.indexOf(o.stage||'商机识别');
+  const ni=Math.max(0,Math.min(ORDER_STAGES.length-1,i+dir));
+  o.stage=ORDER_STAGES[ni];
+  if(o.stage==='交付'&&!o.actualDeliver)o.actualDeliver=todayStr();
+  commit(()=>{});toast(`阶段已更新为「${o.stage}」`);
+}
+function orderDetail(id){
+  const o=(DB.orders||[]).find(x=>x.id===id);if(!o)return;const F=orderFlags(o);
+  const idx=ORDER_STAGES.indexOf(o.stage||'商机识别');
+  $('#modalRoot').innerHTML=`<div class="mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(760px,100%)">
+    <div class="modal-h"><h3>订单详情 · ${esc(o.client||'未命名')}</h3><button class="btn sm" onclick="closeModal()">关闭</button></div>
+    <div class="modal-b">
+      <div class="section-t">流程阶段（${idx+1} / ${ORDER_STAGES.length}）</div>
+      <div class="stages">${ORDER_STAGES.map((s,i)=>`<span class="stage ${i<idx?'done':i===idx?'cur':''}">${i+1}.${s}</span>`).join('')}</div>
+      <div style="display:flex;gap:8px;margin:10px 0"><button class="btn sm" onclick="advanceStage('${id}',-1)">← 回退阶段</button>
+        <button class="btn sm sage" onclick="advanceStage('${id}',1);closeModal()">推进阶段 →</button>
+        <select class="btn sm" style="padding:4px 8px" onchange="setStage('${id}',this.value)">${ORDER_STAGES.map(s=>`<option ${o.stage===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="grid g4">
+        ${kpi('订单营业额','¥'+money0(num(o.qty)*num(o.unitPrice)),'数量 × 报价单价')}
+        ${kpi('预估贡献利润','¥'+money0(F.est),'贡献利润率 '+pct(F.mg),F.mg<0.15?'k-warn':'')}
+        ${kpi('资金缺口','¥'+money0(F.gap),'采购预算 − 已收预付款',F.gap>0?'k-bad':'')}
+        ${kpi('实际利润','¥'+money0(num(o.actualRevenue)-num(o.actualCost)),'实际回款 − 实际总成本','k-info')}
+      </div>
+      <div class="hr"></div>
+      <div class="frow">
+        <div class="field"><label>客户 / 项目</label><input id="qd_client" value="${esc(o.client)}"></div>
+        <div class="field"><label>客户预算 (¥)</label><input type="number" id="qd_budget" value="${esc(o.budget)}"></div>
+        <div class="field"><label>数量(份)</label><input type="number" id="qd_qty" value="${esc(o.qty)}"></div>
+        <div class="field"><label>报价单价 (¥)</label><input type="number" id="qd_price" value="${esc(o.unitPrice)}"></div>
+        <div class="field"><label>单份成本 (¥)</label><input type="number" id="qd_cost" value="${esc(o.unitCost)}"></div>
+        <div class="field"><label>附加成本 (¥)</label><input type="number" id="qd_extra" value="${esc(o.extraCost)}"></div>
+        <div class="field"><label>预付款比例(%)</label><input type="number" id="qd_rate" value="${esc(o.prepayRate)}"></div>
+        <div class="field"><label>已收预付款 (¥)</label><input type="number" id="qd_prepay" value="${esc(o.prepay)}"></div>
+        <div class="field"><label>计划交付日</label><input type="date" id="qd_plan" value="${esc(o.planDeliver)}"></div>
+        <div class="field"><label>主责人</label><input id="qd_owner" value="${esc(o.owner)}"></div>
+        <div class="field"><label>实际回款 (¥)</label><input type="number" id="qd_ar" value="${esc(o.actualRevenue)}"></div>
+        <div class="field"><label>实际总成本 (¥)</label><input type="number" id="qd_ac" value="${esc(o.actualCost)}"></div>
+      </div>
+      <div class="field"><label>客户需求确认</label><textarea id="qd_demand">${esc(o.demand)}</textarea></div>
+      <div class="field"><label>礼盒组合方案</label><textarea id="qd_scheme">${esc(o.scheme)}</textarea></div>
+      <div class="field"><label>备注（含商机来源与原文链接）</label><textarea id="qd_note">${esc(o.note)}</textarea></div>
+      <div class="hr"></div><div class="section-t">风险检查</div>
+      ${F.f.length?F.f.map(x=>`<div class="risk-item"><div class="ic" style="background:var(--${x.c==='r'?'bad':'warn'})"></div><div class="tx"><span class="chip ${x.c}">${x.t}</span> 需由主理人复核后决定是否承接或调整条款。</div></div>`).join(''):'<div class="notice">按当前数据未触发风险规则。</div>'}
+      <div class="mt14" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn sm sage" onclick="downloadQuote('${id}','out')">下载对外报价单</button>
+        <button class="btn sm" onclick="downloadQuote('${id}','in')">下载内部成本测算表</button>
+        <button class="btn sm" onclick="orderToSale('${id}')">交付后登记销售流水</button>
+      </div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveOrder('${id}')">保存订单</button></div>
+  </div></div>`;
+}
+function saveOrder(id){
+  const o=DB.orders.find(x=>x.id===id);if(!o)return;
+  const g=k=>document.getElementById('qd_'+k).value;
+  Object.assign(o,{client:g('client'),budget:num(g('budget')),qty:num(g('qty')),unitPrice:num(g('price')),unitCost:num(g('cost')),
+    extraCost:num(g('extra')),prepayRate:num(g('rate')),prepay:num(g('prepay')),planDeliver:g('plan'),owner:g('owner'),
+    actualRevenue:num(g('ar')),actualCost:num(g('ac')),demand:g('demand'),scheme:g('scheme'),note:g('note')});
+  commit(()=>{});closeModal();toast('订单已保存');
+}
+function setStage(id,v){const o=DB.orders.find(x=>x.id===id);if(o){o.stage=v;commit(()=>{});closeModal();toast('阶段已更新');}}
+function orderToSale(id){
+  const o=DB.orders.find(x=>x.id===id);if(!o)return;
+  if((DB.sales||[]).some(s=>s.orderId===id)){toast('该订单已登记过销售流水，请勿重复统计','err');return;}
+  confirmBox('登记销售流水',`将按订单营业额 ¥${money(num(o.qty)*num(o.unitPrice))} 与商品成本 ¥${money(num(o.qty)*num(o.unitCost))} 生成一条销售流水（板块：团购定制，日期：${todayStr()}）。<br><b>请确认订单已实际交付并回款</b>，避免重复统计。`,()=>{
+    DB.sales=DB.sales||[];DB.sales.unshift({id:uid(),date:todayStr(),segment:'团购定制',item:o.scheme||o.client||'团购订单',
+      qty:num(o.qty),unitPrice:num(o.unitPrice),revenue:num(o.qty)*num(o.unitPrice),cogs:num(o.qty)*num(o.unitCost),
+      channel:'企业直客',orderId:id,note:`由订单 ${o.client||''} 交付登记`});
+    closeModal();commit(()=>{});toast('销售流水已登记，经营驾驶舱数据已联动更新');
+  });
+}
+
+/* ==================== 04 商品 · 库存 · 供应商 (P0) ==================== */
+function productSales(p,days){
+  days=days||30;const from=dstr(new Date(Date.now()-(days-1)*864e5)),to=todayStr();
+  const rows=(DB.sales||[]).filter(s=>inRange(s.date,from,to)&&(
+    (s.productId&&s.productId===p.id)||(!s.productId&&(s.item===p.sku||s.item===p.name))));
+  const qty=sum(rows,r=>r.qty),rev=sum(rows,r=>r.revenue||num(r.qty)*num(r.unitPrice)),cg=sum(rows,r=>r.cogs);
+  return {qty,rev,cg,profit:rev-cg,daily:qty/days,rows:rows.length};
+}
+function replenishOf(p){
+  const s=productSales(p,30),stock=num(p.stock),min=num(p.minStock),lead=num(p.leadDays)||7;
+  const cover=s.daily>0?stock/s.daily:999;
+  const target=Math.ceil(s.daily*(lead+7));
+  const qty=s.daily>0?Math.max(0,target-stock):0;
+  let lv='正常',c='g',tip='';
+  if(p.status==='淘汰'){lv='已淘汰，不补货';c='n';}
+  else if(min>0&&stock<min){lv='低于安全库存';c='r';tip=`建议补货 ${Math.max(qty,min-stock)} 件`;}
+  else if(s.qty===0&&stock>0&&p.status!=='在售'){lv='近30天无销量';c='y';tip='评估试销结论或组合消化';}
+  else if(stock>0&&min>0&&stock>=min*3){lv='库存偏高';c='y';tip='控制补货，优先消化现有库存';}
+  else if(qty>0){lv='按需补货';c='b';tip=`建议补货 ${qty} 件`;}
+  if(s.qty===0&&stock>0&&p.status==='在售'){lv='滞销预警';c='y';tip='近30天无销量，评估淘汰或组合进礼盒';}
+  return {s,cover,target,qty,lv,c,tip,stock,min,lead};
+}
+function renderGoods(){
+  const ps=DB.products||[],iv=inventoryStats(),tab=state.tab.goods||'archive';
+  const totalMargin=safeDiv(sum(ps,p=>(num(p.sellPrice)-num(p.unitCost))*num(p.stock)),sum(ps,p=>num(p.sellPrice)*num(p.stock)));
+  const slow=ps.filter(p=>{const r=replenishOf(p);return r.lv==='滞销预警'||r.lv==='库存偏高'||p.role==='滞销款';});
+  const low=ps.filter(p=>num(p.minStock)>0&&num(p.stock)<num(p.minStock));
+  let h=pageHead('商品 · 库存 · 供应商','统一商品档案与供应商资源库；目标是优化商品组合、提高利润、降低库存资金占用，不扩大 SKU 数量。','P0');
+  h+=`<div class="grid g4 mb14">
+    ${kpi('在册 SKU',ps.length,`在售 ${ps.filter(p=>p.status==='在售').length} / 试销 ${ps.filter(p=>p.status==='试销').length} / 淘汰 ${ps.filter(p=>p.status==='淘汰').length}`,'')}
+    ${kpi('库存金额','¥'+money0(iv.amount),'Σ 库存数量 × 单位成本','k-info')}
+    ${kpi('库存周转',iv.turnover.toFixed(2)+'<small>次/月</small>','本月商品成本 ÷ 库存金额（估算）',iv.turnover<1?'k-warn':'')}
+    ${kpi('加权毛利率',pct(totalMargin),'按库存数量加权，(售价−单位成本)÷ 售价','')}
+  </div><div class="grid g4 mb14">
+    ${kpi('低于安全库存',low.length,'需评估补货',low.length?'k-warn':'')}
+    ${kpi('滞销 / 库存偏高',slow.length,'近30天无销量或库存超安全库存3倍',slow.length?'k-warn':'')}
+    ${kpi('供应商',(DB.suppliers||[]).length,'资源库条数','k-info')}
+    ${kpi('出入库记录',(DB.stockLogs||[]).length,'用于库存变动追溯','k-info')}
+  </div>`;
+  h+=`<div class="tabs">
+    ${[['archive','商品档案'],['stock','库存与智能补货'],['supplier','供应商与比价'],['logs','出入库记录'],['mix','商品组合分析']].map(([k,n])=>
+      `<button class="tab ${tab===k?'active':''}" onclick="state.tab.goods='${k}';render()">${n}</button>`).join('')}
+    <div style="flex:1"></div>
+    <button class="btn sm sage" onclick="addRow('${tab==='supplier'?'suppliers':tab==='logs'?'stockLogs':'products'}',{status:'在售',role:'利润款'})">+ 新增</button></div>`;
+
+  if(tab==='archive'){
+    h+=`<div class="notice mb14">字段：<b>商品图片、SKU、分类、采购价、售价、单位成本、库存、安全库存、商品角色、状态、补货周期</b>。毛利率与库存金额为计算列。图片自动压缩至最长边 320px 后存入本地，避免占用过多存储空间。</div>`;
+    h+=tableHTML('products',{title:'商品档案库',foot:'商品角色：引流款（带动到店）/ 利润款（贡献毛利）/ 形象款（品牌呈现）/ 滞销款（待处理）。新品试销请设状态为「试销」并在备注中记录试销结论。'});
+    h+=`<div class="mt18"><div class="section-t">单品销量与利润贡献（近 30 天，来源：销售流水按关联商品ID匹配）</div>
+      <div class="tbl-wrap"><table><thead><tr><th>商品</th><th>SKU</th><th>角色</th><th>销量</th><th>营业额</th><th>商品成本</th><th>利润贡献</th><th>毛利率</th><th>库存</th><th>状态</th></tr></thead><tbody>
+      ${ps.length?ps.map(p=>{const s=productSales(p);return `<tr><td>${p.img?`<img class="thumb" src="${esc(p.img)}" style="vertical-align:middle;margin-right:7px">`:''}${esc(p.name||'—')}</td>
+        <td>${esc(p.sku||'—')}</td><td><span class="chip ${p.role==='引流款'?'b':p.role==='利润款'?'g':p.role==='形象款'?'s':'y'}">${esc(p.role||'—')}</span></td>
+        <td>${num(s.qty)}</td><td>¥${money(s.rev)}</td><td>¥${money(s.cg)}</td><td style="font-weight:600">¥${money(s.profit)}</td>
+        <td>${pct(safeDiv(s.profit,s.rev))}</td><td>${num(p.stock)}</td><td>${esc(p.status||'—')}</td></tr>`;}).join('')
+        :'<tr><td colspan="10"><div class="empty">暂无商品档案</div></td></tr>'}</tbody></table>
+      <div class="tbl-foot">销量与利润贡献依赖销售流水中的「关联商品ID」；未关联的记录不计入单品统计，但不影响营业额汇总。此设计避免重复统计。</div></div></div>`;
+  }else if(tab==='stock'){
+    h+=`<div class="notice mb14"><b>补货测算口径：</b>近30天日均销量 ＝ 近30天销量 ÷ 30；目标库存 ＝ 日均销量 ×（补货周期 ＋ 7 天安全天数）；建议补货量 ＝ max(0, 目标库存 − 当前库存)。<b>淘汰状态商品不生成补货建议</b>。测算结果仅为参考，采购下单须由主理人确认。</div>`;
+    h+=`<div class="tbl-wrap"><table><thead><tr><th>商品</th><th>状态</th><th>库存</th><th>安全库存</th><th>近30天销量</th><th>日均销量</th><th>可售天数</th><th>目标库存</th><th>建议补货</th><th>预警</th><th>处理建议</th></tr></thead><tbody>
+      ${ps.length?ps.map(p=>{const r=replenishOf(p);return `<tr>
+        <td>${esc(p.name||'—')}</td><td>${esc(p.status||'—')}</td><td>${num(p.stock)}</td><td>${num(p.minStock)}</td>
+        <td>${num(r.s.qty)}</td><td>${r.s.daily.toFixed(2)}</td><td>${r.cover>=999?'—':r.cover.toFixed(1)}</td>
+        <td>${r.target}</td><td style="font-weight:600">${r.qty}</td><td><span class="chip ${r.c}">${r.lv}</span></td>
+        <td style="color:var(--sub)">${esc(r.tip||'—')}</td></tr>`;}).join('')
+        :'<tr><td colspan="11"><div class="empty">暂无商品档案，请先在「商品档案」页签录入。</div></td></tr>'}</tbody></table>
+      <div class="tbl-foot">「可售天数」＝ 当前库存 ÷ 日均销量；近30天无销量时显示「—」。</div></div>`;
+    h+=`<div class="grid g2 mt18">
+      <div class="card"><div class="card-h"><h3>新品试销与淘汰管理</h3></div><div class="card-b">
+        ${(ps.filter(p=>p.status==='试销'||p.status==='淘汰').length)?ps.filter(p=>p.status==='试销'||p.status==='淘汰').map(p=>`<div class="risk-item">
+          <div class="ic" style="background:${p.status==='淘汰'?'var(--bad)':'var(--warn)'}"></div><div class="tx"><b>${esc(p.name||'—')}</b> · <span class="chip ${p.status==='淘汰'?'r':'y'}">${esc(p.status)}</span><br>
+          近30天销量 ${num(productSales(p).qty)} 件｜库存 ${num(p.stock)} 件｜试销说明：${esc(p.trialNote||'未填写')}</div></div>`).join('')
+        :'<div class="notice">暂无试销或淘汰商品。新品上架请设状态为「试销」，并在试销说明中记录观察周期与结论。</div>'}
+        <div class="mini mt14">商品淘汰判定依据：近30天销量、库存金额占用、毛利率、商品角色。系统不自动执行淘汰，结论由主理人确认后修改状态。</div></div></div>
+      <div class="card"><div class="card-h"><h3>库存资金占用构成（按商品角色）</h3></div><div class="card-b">
+        <div class="chart-box"><canvas id="goodsRole"></canvas></div>
+        <div class="mini mt14">Σ 各角色商品的 库存数量 × 单位成本。用于识别资金集中在哪一类商品上。</div></div></div></div>`;
+  }else if(tab==='supplier'){
+    h+=tableHTML('suppliers',{title:'供应商资源库',foot:'报价、起订量、交付周期、质量评分与定制能力用于同类商品比价与礼盒可行性判断。'});
+    const groups={};(DB.suppliers||[]).forEach(s=>{const k=(s.item||'未分类').trim();(groups[k]=groups[k]||[]).push(s);});
+    const gk=Object.keys(groups);
+    h+=`<div class="mt18"><div class="section-t">同类商品多供应商比价</div>
+      <div class="notice mb14">按「可供商品」字段分组。综合推荐排序：<b>报价升序 → 质量评分降序 → 交付周期升序</b>；系统仅基于已录入数据排序，不引入外部报价。</div>
+      ${gk.length?gk.map(k=>{const list=groups[k].slice().sort((a,b)=>num(a.quotePrice)-num(b.quotePrice)||num(b.quality)-num(a.quality)||num(a.leadDays)-num(b.leadDays));
+        const min=Math.min(...list.map(x=>num(x.quotePrice)));
+        return `<div class="card mb14"><div class="card-h"><h3>${esc(k)}</h3><span class="chip n">${list.length} 家</span></div><div class="card-b">
+        <table style="font-size:11.5px"><thead><tr><th style="background:var(--coffee)">供应商</th><th style="background:var(--coffee)">报价</th><th style="background:var(--coffee)">起订量</th><th style="background:var(--coffee)">交期</th><th style="background:var(--coffee)">质量</th><th style="background:var(--coffee)">定制能力</th><th style="background:var(--coffee)">标记</th></tr></thead><tbody>
+        ${list.map((s,i)=>`<tr><td>${esc(s.name||'—')} ${s.demo?'<span class="chip demo">示例</span>':''}</td><td>¥${money(num(s.quotePrice))}</td><td>${num(s.moq)}</td><td>${num(s.leadDays)} 天</td><td>${num(s.quality)}/5</td><td>${esc(s.custom||'—')}</td>
+          <td>${i===0?'<span class="chip g">综合推荐</span>':''}${num(s.quotePrice)===min?'<span class="chip b">最低报价</span>':''}</td></tr>`).join('')}</tbody></table></div></div>`;}).join('')
+      :'<div class="empty">暂无供应商数据，录入后自动生成比价视图。</div>'}</div>`;
+  }else if(tab==='logs'){
+    h+=`<div class="notice mb14">出入库用于追溯库存变动。修改商品档案中的「库存数量」为当前值；本表记录变动过程，两者不自动互相覆盖，避免重复统计。</div>`;
+    h+=tableHTML('stockLogs',{title:'出入库记录',foot:'金额为计算列：数量 × 单位成本。关联单据可填写采购单号或订单ID。'});
+  }else{
+    const byRole={};ps.forEach(p=>{const k=p.role||'未分类';if(!byRole[k])byRole[k]={n:0,amount:0,rev:0,profit:0};
+      byRole[k].n++;byRole[k].amount+=num(p.stock)*num(p.unitCost);
+      const s=productSales(p);byRole[k].rev+=s.rev;byRole[k].profit+=s.profit;});
+    const rk=Object.keys(byRole);
+    h+=`<div class="grid g2">
+      <div class="card"><div class="card-h"><h3>商品角色结构</h3></div><div class="card-b">
+        <div class="tbl-wrap"><table><thead><tr><th style="background:var(--coffee)">角色</th><th style="background:var(--coffee)">SKU 数</th><th style="background:var(--coffee)">库存金额</th><th style="background:var(--coffee)">近30天营业额</th><th style="background:var(--coffee)">近30天利润贡献</th><th style="background:var(--coffee)">资金占比</th></tr></thead><tbody>
+        ${rk.length?rk.map(k=>`<tr><td><span class="chip ${k==='引流款'?'b':k==='利润款'?'g':k==='形象款'?'s':'y'}">${esc(k)}</span></td>
+          <td>${byRole[k].n}</td><td>¥${money(byRole[k].amount)}</td><td>¥${money(byRole[k].rev)}</td>
+          <td style="font-weight:600">¥${money(byRole[k].profit)}</td><td>${pct(safeDiv(byRole[k].amount,iv.amount))}</td></tr>`).join('')
+          :'<tr><td colspan="6"><div class="empty">暂无商品数据</div></td></tr>'}</tbody></table></div></div></div>
+      <div class="card"><div class="card-h"><h3>单品毛利率对比</h3></div><div class="card-b">
+        <div class="chart-box"><canvas id="goodsMargin"></canvas></div>
+        <div class="mini mt14">毛利率 =（售价 − 单位成本）÷ 售价，仅取前 8 个商品。</div></div></div></div>`;
+    h+=`<div class="card mt18"><div class="card-h"><h3>商品组合优化建议（本地规则）</h3></div><div class="card-b"><ul class="plain-list">
+      <li><b>控制 SKU 总量：</b>当前在册 ${ps.length} 个 SKU。新增商品前应先明确其角色，避免以增加商品数量为目标。</li>
+      <li><b>资金占用集中度：</b>${rk.length?`库存金额最高的角色为「${rk.slice().sort((a,b)=>byRole[b].amount-byRole[a].amount)[0]}」，占 ${pct(safeDiv(byRole[rk.slice().sort((a,b)=>byRole[b].amount-byRole[a].amount)[0]].amount,iv.amount))}。若该角色近30天利润贡献偏低，应优先压缩其库存。`:'暂无足够数据。'}</li>
+      <li><b>滞销处理：</b>${slow.length} 个商品触发滞销或库存偏高标记，建议组合进礼赠方案消化或执行淘汰，不依赖低价促销。</li>
+      <li><b>引流与利润搭配：</b>引流款以带动到店为目标，利润款承担毛利贡献；评估时分别看客单带动与利润贡献，不用单一毛利率横向比较。</li>
+      <li><b>补货纪律：</b>低于安全库存的 ${low.length} 个商品，须完成同类供应商比价后再确认采购，采购下单由主理人执行。</li>
+    </ul></div></div>`;
+    window.__goodsRole=rk.map(k=>({n:k,v:byRole[k].amount}));
+    window.__goodsMargin=ps.slice(0,8).map(p=>({n:p.name||p.sku||'—',v:num(p.sellPrice)>0?(num(p.sellPrice)-num(p.unitCost))/num(p.sellPrice)*100:0}));
+  }
+  return h;
+}
+function renderGoodsCharts(){
+  const role=window.__goodsRole||[],mg=window.__goodsMargin||[];
+  if(document.getElementById('goodsRole'))drawBars('goodsRole',role.map(x=>x.n),role.map(x=>x.v),['#8B9D83','#557792','#C1A77B','#B88235']);
+  if(document.getElementById('goodsMargin'))drawBars('goodsMargin',mg.map(x=>x.n),mg.map(x=>x.v),mg.map(()=> '#8B9D83'));
+}
+
+/* ==================== 05 礼赠产品设计与新品策划 (P1) ==================== */
+function renderGift(){
+  const tab=state.tab.gift||'gen';
+  let h=pageHead('礼赠产品设计与新品策划','按场景与预算自动组合现有商品资源生成礼赠方案；建立方案库、素材库与历史案例库。','P1');
+  h+=`<div class="notice warn mb14"><b>能力边界与合规要求：</b>
+    <ul>
+      <li>方案生成器<b>仅从「商品档案」中已录入的商品组合</b>，不引入外部商品，不生成虚构 SKU。</li>
+      <li>当前版本<b>不生成图片效果图</b>；视觉风格以文字建议呈现。如需视觉稿，由 WorkBuddy 侧图像能力生成后登记到「设计素材与案例库」。</li>
+      <li>涉及<b>明星肖像、姓名、官方标识及其他受保护素材</b>时，须完成授权检查后方可使用；系统对上述场景自动标记「待授权」，不代为判断授权有效性。</li>
+      <li>包装、定制等附加成本须由主理人按供应商报价补录，系统不估算未录入的成本。</li>
+    </ul></div>`;
+  h+=`<div class="tabs">
+    ${[['gen','方案生成器'],['lib','礼盒方案库'],['assets','设计素材与案例库']].map(([k,n])=>
+      `<button class="tab ${tab===k?'active':''}" onclick="state.tab.gift='${k}';render()">${n}</button>`).join('')}</div>`;
+  if(tab==='gen'){
+    h+=`<div class="grid g32">
+      <div class="card"><div class="card-h"><h3>需求参数</h3></div><div class="card-b">
+        <div class="frow">
+          <div class="field"><label>单份预算上限 (¥) <b>*</b></label><input type="number" id="gf_budget" value="120"></div>
+          <div class="field"><label>数量 (份) <b>*</b></label><input type="number" id="gf_qty" value="100"></div>
+          <div class="field"><label>消费场景</label><input id="gf_scene" placeholder="企业年末礼赠 / 婚礼回礼 / 毕业季"></div>
+          <div class="field"><label>目标人群</label><input id="gf_aud" placeholder="企业员工 / 宾客 / 粉丝群体"></div>
+          <div class="field"><label>主题色</label><input id="gf_color" placeholder="奶油白 + 鼠尾草绿"></div>
+          <div class="field"><label>交付周期 (天)</label><input type="number" id="gf_lead" value="21"></div>
+          <div class="field"><label>目标毛利率 (%)</label><input type="number" id="gf_mg" value="45"></div>
+        </div>
+        <div class="notice mb14">系统将生成 <b>3 套</b>组合策略：利润优先、形象优先、成本可控。建议售价按目标毛利率倒推，并与预算上限比对。</div>
+        <button class="btn sage" onclick="generateSchemes()">生成礼赠方案</button>
+        <span class="mini" style="margin-left:10px">可用商品 ${(DB.products||[]).filter(p=>p.status==='在售'&&num(p.unitCost)>0).length} 个</span>
+      </div></div>
+      <div class="card"><div class="card-h"><h3>组合逻辑说明</h3></div><div class="card-b"><ul class="plain-list">
+        <li><b>利润优先：</b>按毛利率降序挑选在售商品，累计单份成本不超过预算上限。</li>
+        <li><b>形象优先：</b>优先选择「形象款」，再以「利润款」补足预算。</li>
+        <li><b>成本可控：</b>按单位成本升序挑选，降低资金占用。</li>
+        <li><b>单份成本：</b>Σ 入选商品的单位成本；包装与定制附加成本需另行补录。</li>
+        <li><b>建议售价：</b>单份成本 ÷（1 − 目标毛利率）。若高于预算上限，方案会标注需调整。</li>
+        <li><b>交付可行性：</b>取入选商品「补货周期」最大值与交付周期比较；实际交期须在供应商库复核。</li>
+      </ul></div></div></div>`;
+    h+=`<div id="gfResult" class="mt18"></div>`;
+  }else if(tab==='lib'){
+    h+=`<div class="notice mb14">方案字段：<b>设计理念、目标客户、商品组合、包装搭配、视觉风格、采购清单依据、成本明细、建议售价、预计利润、采购交付可行性、授权合规状态</b>。方案可复用并按客户需求调整。</div>`;
+    h+=tableHTML('giftSchemes',{title:'礼盒方案库',foot:'「单份利润」为计算列。采购清单由方案商品组合 × 数量生成，可在订单模块的成本测算中复核。'});
+  }else{
+    h+=`<div class="notice mb14">登记设计素材、包装参考、视觉参考、历史成功案例与竞品案例。<b>授权状态</b>必须如实填写；标为「禁止使用」的素材不得进入任何对外方案。</div>`;
+    h+=tableHTML('assets',{title:'设计素材与案例库',foot:'涉及明星肖像、名称、官方标识的素材须标为「待授权」或「已授权」，并保留授权凭证说明。'});
+  }
+  return h;
+}
+function generateSchemes(){
+  const budget=num($('#gf_budget').value),qty=num($('#gf_qty').value),scene=$('#gf_scene').value,aud=$('#gf_aud').value,
+    color=$('#gf_color').value,lead=num($('#gf_lead').value),mg=Math.min(90,Math.max(5,num($('#gf_mg').value)))/100;
+  if(budget<=0||qty<=0){toast('请填写单份预算上限与数量','err');return;}
+  const pool=(DB.products||[]).filter(p=>p.status==='在售'&&num(p.unitCost)>0&&num(p.unitCost)<=budget);
+  if(pool.length<1){toast('没有符合条件的在售商品，请先在商品档案中录入成本与状态','err');return;}
+  const mgOf=p=>safeDiv(num(p.sellPrice)-num(p.unitCost),num(p.sellPrice));
+  const pick=(arr)=>{const out=[];let c=0;arr.forEach(p=>{if(c+num(p.unitCost)<=budget){out.push(p);c+=num(p.unitCost);}});return out;};
+  const strategies=[
+    {n:'利润优先',fn:p=>p.slice().sort((a,b)=>mgOf(b)-mgOf(a))},
+    {n:'形象优先',fn:p=>p.slice().sort((a,b)=>(b.role==='形象款'?1:0)-(a.role==='形象款'?1:0)||mgOf(b)-mgOf(a))},
+    {n:'成本可控',fn:p=>p.slice().sort((a,b)=>num(a.unitCost)-num(b.unitCost))}
+  ];
+  const risky=/明星|应援|粉丝|演唱会|偶像|生日|出道|官方标识/.test(scene+aud);
+  const created=[];
+  strategies.forEach(st=>{
+    const items=pick(st.fn(pool));if(!items.length)return;
+    const cost=sum(items,p=>num(p.unitCost));
+    const price=cost/(1-mg);
+    const maxLead=Math.max(...items.map(p=>num(p.leadDays)||0));
+    const feasible=maxLead<=lead?'可行':'需确认';
+    const r={id:uid(),name:`${scene||'通用礼赠'} · ${st.n}方案`,concept:`围绕「${scene||'通用礼赠'}」场景，以${st.n}为组合原则，面向${aud||'目标客群'}，主题色 ${color||'按品牌标准色'}。`,
+      target:`${aud||'目标客群'} / ${scene||'通用礼赠'}`,items:items.map(p=>`${p.name||p.sku} ×1`).join(' + '),
+      packaging:'包装搭配建议：奶油白底盒 + 低饱和主题色丝带；具体包装成本须按供应商报价补录',
+      visual:`视觉风格：克制、留白、材质优先；主题色 ${color||'奶油白 / 鼠尾草绿'}。效果图未生成，见能力边界说明。`,
+      qty,cost:Math.round(cost*100)/100,price:Math.round(price*100)/100,feasible,
+      compliance:risky?'待授权':'不涉及',
+      note:`生成依据：在售商品 ${items.length} 个；单份成本 ¥${money(cost)}；目标毛利率 ${pct(mg)}；建议售价 ${price>budget?'超出预算上限 ¥'+money(price-budget)+'，需调整组合':'在预算上限内'}；补货周期最大 ${maxLead} 天 / 交付周期 ${lead} 天。采购清单 = 各入选商品 × ${qty} 份。`};
+    DB.giftSchemes=DB.giftSchemes||[];DB.giftSchemes.unshift(r);created.push({r,items,price,cost,maxLead,mg});
+  });
+  if(!created.length){toast('预算上限低于所有在售商品单位成本，无法生成组合','err');return;}
+  saveDB(true);
+  const el=$('#gfResult');
+  el.innerHTML=`<div class="section-t">已生成 ${created.length} 套方案并写入「礼盒方案库」</div>
+    ${risky?'<div class="notice bad mb14"><b>授权合规提醒：</b>场景涉及明星肖像、名称或官方标识等受保护素材，方案已标记「待授权」。完成授权前不得用于生产或对外呈现。</div>':''}
+    <div class="grid g3">${created.map(x=>{const over=x.price>budget;return `<div class="opp-card">
+      <div class="top"><div class="nm">${esc(x.r.name)}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip ${x.r.feasible==='可行'?'g':'y'}">交付 ${x.r.feasible}</span>
+        <span class="chip ${x.r.compliance==='待授权'?'r':'n'}">合规 ${esc(x.r.compliance)}</span>${over?'<span class="chip r">售价超预算</span>':''}</div>
+      <div class="row"><b>设计理念：</b>${esc(x.r.concept)}</div>
+      <div class="row"><b>商品组合：</b>${esc(x.r.items)}</div>
+      <div class="row"><b>视觉风格：</b>${esc(x.r.visual)}</div>
+      <div class="row"><b>采购清单：</b>${x.items.map(p=>`${esc(p.name||p.sku)} × ${num(qty)}`).join('；')}</div>
+      <div class="meta"><span>单份成本 <b>¥${money(x.cost)}</b></span><span>建议售价 <b>¥${money(x.price)}</b></span>
+        <span>单份利润 <b>¥${money(x.price-x.cost)}</b></span><span>预计总利润 <b>¥${money((x.price-x.cost)*qty)}</b></span>
+        <span>补货周期 <b>${x.maxLead} 天</b></span><span>目标毛利率 <b>${pct(x.mg)}</b></span></div>
+      <div class="row"><b>成本明细：</b>${x.items.map(p=>`${esc(p.name||p.sku)} ¥${money(num(p.unitCost))}`).join(' ＋ ')} ＝ ¥${money(x.cost)}（不含包装与定制附加成本）</div>
+      <div class="opp-foot"><span class="mini">${esc(x.r.note)}</span></div></div>`;}).join('')}</div>
+    <button class="btn sm mt14" onclick="state.tab.gift='lib';render()">前往方案库编辑与复用</button>`;
+  toast(`已生成 ${created.length} 套方案`);
+}
+
+/* ==================== 06 品牌营销与内容运营 (P1) ==================== */
+function renderMarket(){
+  const tab=state.tab.market||'cal';const m=monthRange();
+  const rows=(DB.marketing||[]).filter(r=>inRange(r.date,m.a,m.b));
+  const cost=sum(rows,r=>r.cost),deals=sum(rows,r=>r.deals),profit=sum(rows,r=>r.profit);
+  let h=pageHead('品牌营销与内容运营','围绕小红书、朋友圈与社群开展内容运营；保持精致、有品质感的定位，不依赖低价促销，不追逐流量。','P1');
+  h+=`<div class="notice mb14"><b>能力边界：</b>本系统<b>不自动联网检索热门趋势、不抓取竞品数据、不调用大模型生成文案</b>。
+    趋势与案例由主理人录入或由 WorkBuddy 定时任务检索后导入；文案工具提供<b>结构化写作模板</b>，生成结果须由主理人审核后发布。<b>系统不自动发布任何内容。</b></div>`;
+  h+=`<div class="grid g4 mb14">
+    ${kpi('本月内容 / 活动',rows.length,'来源：营销活动与内容表','')}
+    ${kpi('营销投入','¥'+money0(cost),'Σ 投入金额','k-info')}
+    ${kpi('成交额 / 实际利润','¥'+money0(deals)+' / ¥'+money0(profit),'按已录入数据汇总','')}
+    ${kpi('投产比',safeDiv(deals,cost).toFixed(2),'成交额 ÷ 营销投入（咨询量 '+sum(rows,r=>r.leads)+'）',safeDiv(deals,cost)<1?'k-warn':'')}
+  </div>`;
+  h+=`<div class="tabs">
+    ${[['cal','月度营销日历'],['content','内容与活动台账'],['writer','文案写作模板'],['research','趋势与案例记录']].map(([k,n])=>
+      `<button class="tab ${tab===k?'active':''}" onclick="state.tab.market='${k}';render()">${n}</button>`).join('')}
+    <div style="flex:1"></div><button class="btn sm sage" onclick="addRow('${tab==='research'?'assets':'marketing'}',{date:todayStr(),channel:'小红书',status:'计划'})">+ 新增</button></div>`;
+  if(tab==='cal'){
+    h+=`<div class="notice mb14">日历汇总三类事件：<b>营销内容发布日</b>（营销台账）、<b>商机活动时间</b>（商机雷达）、<b>待办截止日</b>（协同模块）。点击月份由系统按当前日期生成。</div><div id="calBox"></div>`;
+  }else if(tab==='content'){
+    h+=tableHTML('marketing',{title:'营销活动与内容台账',foot:'投产比＝成交额 ÷ 投入。咨询量、成交额与实际利润须由主理人按实际结果录入，系统不自动抓取平台数据。'});
+  }else if(tab==='writer'){
+    h+=`<div class="grid g2">
+      <div class="card"><div class="card-h"><h3>结构化文案模板</h3></div><div class="card-b">
+        <div class="frow">
+          <div class="field"><label>主题 / 商品</label><input id="mw_topic" placeholder="年末礼盒 / 挂耳咖啡"></div>
+          <div class="field"><label>场景</label><input id="mw_scene" placeholder="企业年末礼赠"></div>
+          <div class="field"><label>目标人群</label><input id="mw_aud" placeholder="企业行政采购"></div>
+          <div class="field"><label>渠道</label><select id="mw_ch"><option>小红书</option><option>微信朋友圈</option><option>社群</option></select></div>
+        </div>
+        <div class="notice mb14">模板遵循品牌定位：<b>不使用限时折扣、秒杀、最低价等表述</b>，以选品逻辑、材质、场景与搭配为主。</div>
+        <button class="btn sage" onclick="genCopy()">生成文案草稿</button>
+      </div></div>
+      <div class="card"><div class="card-h"><h3>草稿（可编辑后保存）</h3></div><div class="card-b">
+        <div class="field"><label>标题</label><input id="mw_title"></div>
+        <div class="field"><label>正文</label><textarea id="mw_body" style="min-height:190px"></textarea></div>
+        <div class="field"><label>图文字数 / 标签建议</label><input id="mw_tags"></div>
+        <button class="btn sm sage" onclick="saveCopy()">保存到内容台账（状态：待审核）</button>
+        <div class="mini mt14">保存后状态为「待审核」，须主理人确认后方可发布；系统不代为发布。</div>
+      </div></div></div>`;
+  }else{
+    h+=`<div class="notice mb14">「热门消费趋势及礼赠需求分析」与「同类精品店及优秀品牌案例研究」需要外部公开信息。当前版本以<b>人工登记 / WorkBuddy 检索后导入</b>替代自动联网，记录须注明来源。</div>`;
+    h+=tableHTML('assets',{title:'趋势与竞品案例记录',foot:'筛选类型：竞品案例 / 历史成功案例 / 视觉参考。来源与授权状态须如实填写，不得编造案例。'});
+  }
+  return h;
+}
+function genCopy(){
+  const t=$('#mw_topic').value.trim()||'本季选品',s=$('#mw_scene').value.trim()||'日常礼赠',
+    a=$('#mw_aud').value.trim()||'到店客人',ch=$('#mw_ch').value;
+  const titles=[`${s}｜一份不喧哗的${t}`,`${t}选品记录：关于材质与分寸`,`把${s}装进一只盒子：${t}搭配笔记`];
+  const body=`${s}的礼赠，重点不在数量，而在是否合适。\n\n这次我们围绕「${t}」整理了一组搭配，面向${a}：\n· 选品逻辑：优先复用店内已验证的商品，控制组合复杂度\n· 材质与配色：奶油白、暖灰与低饱和鼠尾草绿，保留留白\n· 包装：简洁盒型，不做过度装饰\n· 数量与交期：按实际需求确认，批量订单可单独核算\n\n如需查看完整组合与报价，可到店或私信沟通。\n\n#${t} #伴手礼 #礼赠方案 #精品咖啡 #镇江`;
+  $('#mw_title').value=titles[0];
+  $('#mw_body').value=body;
+  $('#mw_tags').value=`备选标题：${titles[1]} ／ ${titles[2]}　｜　建议标签：#${t} #礼赠 #选品笔记　｜　渠道：${ch}`;
+  toast('已生成结构化草稿，请编辑审核');
+}
+function saveCopy(){
+  const title=$('#mw_title').value.trim(),body=$('#mw_body').value.trim();
+  if(!title){toast('请先生成或填写标题','err');return;}
+  DB.marketing=DB.marketing||[];DB.marketing.unshift({id:uid(),date:todayStr(),channel:$('#mw_ch').value,theme:$('#mw_topic').value,
+    title,content:body,cost:0,leads:0,deals:0,profit:0,status:'待审核',owner:''});
+  saveDB(true);toast('已保存到内容台账，状态「待审核」');
+}
+function renderCalendar(){
+  const box=document.getElementById('calBox');if(!box)return;
+  const now=new Date(),y=now.getFullYear(),mo=now.getMonth();
+  const first=new Date(y,mo,1),start=(first.getDay()+6)%7,dim=new Date(y,mo+1,0).getDate();
+  const ev={};
+  const add=(d,label,c)=>{if(!d)return;(ev[d]=ev[d]||[]).push({label,c});};
+  (DB.marketing||[]).forEach(r=>add(r.date,`${r.channel||'内容'}：${(r.title||r.theme||'未命名').slice(0,12)}`,r.status==='已发布'?'g':'b'));
+  (DB.opportunities||[]).filter(o=>!o.demo&&o.confirm!=='示例占位').forEach(o=>add(o.date,`商机：${(o.name||'未命名').slice(0,12)}`,'y'));
+  (DB.tasks||[]).forEach(t=>add(t.due,`待办：${(t.title||'未命名').slice(0,12)}`,t.status==='已完成'?'s':'n'));
+  let cells='';
+  for(let i=0;i<start;i++)cells+='<div class="day out"></div>';
+  for(let d=1;d<=dim;d++){
+    const ds=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const es=(ev[ds]||[]).slice(0,3);
+    cells+=`<div class="day ${ds===todayStr()?'today':''}"><div class="dn">${d}</div>
+      ${es.map(e=>`<div class="ev chip ${e.c}" style="display:block">${esc(e.label)}</div>`).join('')}
+      ${(ev[ds]||[]).length>3?`<div class="mini">+${(ev[ds]||[]).length-3} 项</div>`:''}</div>`;
+  }
+  box.innerHTML=`<div class="card"><div class="card-h"><h3>${y} 年 ${mo+1} 月营销日历</h3>
+    <span class="note">内容 / 商机 / 待办</span><div class="spacer"></div>
+    <span class="legend" style="margin:0"><span><i style="background:var(--good)"></i>已发布</span><span><i style="background:var(--info)"></i>计划</span><span><i style="background:var(--warn)"></i>商机</span></span></div>
+    <div class="card-b"><div class="cal">${['一','二','三','四','五','六','日'].map(x=>`<div class="hd">${x}</div>`).join('')}${cells}</div></div></div>`;
+}
+
+/* ==================== 07 客户关系与会员运营 (P1) ==================== */
+function renderCust(){
+  const cs=DB.customers||[],tab=state.tab.cust||'list';
+  const ok=cs.filter(c=>c.consent==='是').length,no=cs.length-ok;
+  const due=cs.filter(c=>c.consent==='是'&&c.followUp&&c.followUp<=todayStr());
+  let h=pageHead('客户关系与会员运营','日常零售客户、团购客户与合作伙伴管理；消费偏好、频次、复购与获客价值分析。','P1');
+  h+=`<div class="notice bad mb14"><b>个人信息合规要求：</b>客户个人信息<b>仅在获得适当授权后记录和使用</b>。
+    授权状态为「否」的记录，其联系方式字段显示为「未授权 · 不记录」且不参与跟进提醒；客户称呼仅作为业务标识使用。
+    导入数据时若未填写授权状态，系统<b>默认按「否」处理</b>。当前未授权记录 ${no} 条。</div>`;
+  h+=`<div class="grid g4 mb14">
+    ${kpi('客户记录',cs.length,`零售会员 ${cs.filter(c=>c.type==='零售会员').length} / 团购 ${cs.filter(c=>c.type==='团购客户').length} / 伙伴 ${cs.filter(c=>c.type==='商业伙伴').length}`,'')}
+    ${kpi('已获授权',ok,'可记录联系方式并纳入跟进','')}
+    ${kpi('未获授权',no,'仅作业务标识，不记录个人信息',no?'k-warn':'')}
+    ${kpi('到期跟进',due.length,'仅统计已授权客户',due.length?'k-info':'')}
+  </div>`;
+  h+=`<div class="tabs">
+    ${[['list','客户档案'],['level','分层与运营建议'],['follow','跟进提醒']].map(([k,n])=>
+      `<button class="tab ${tab===k?'active':''}" onclick="state.tab.cust='${k}';render()">${n}</button>`).join('')}
+    <div style="flex:1"></div>
+    <button class="btn sm" onclick="syncClients()">从订单同步客户</button>
+    <button class="btn sm sage" onclick="addRow('customers',{consent:'否',type:'零售会员',level:'新客'})">+ 新增客户</button></div>`;
+  if(tab==='list'){
+    h+=tableHTML('customers',{title:'客户与会员档案',foot:'「客户价值」= 累计消费 − 获客成本。联系方式仅在授权状态为「是」时可录入与显示。'});
+    h+=`<div class="grid g2 mt18">
+      <div class="card"><div class="card-h"><h3>客户来源与获客成本</h3></div><div class="card-b">
+        ${CHANNELS.map(ch=>{const list=cs.filter(c=>c.source===ch);return list.length?`<div class="risk-item"><div class="ic" style="background:var(--sage)"></div>
+          <div class="tx"><b>${ch}</b>：${list.length} 位｜获客成本合计 ¥${money(sum(list,c=>c.acqCost))}｜累计消费 ¥${money(sum(list,c=>c.total))}｜净价值 ¥${money(sum(list,c=>num(c.total)-num(c.acqCost)))}</div></div>`:'';}).join('')||'<div class="mini">暂无来源数据。</div>'}
+      </div></div>
+      <div class="card"><div class="card-h"><h3>复购与频次分析</h3></div><div class="card-b">
+        <ul class="plain-list">
+          <li>平均消费频次：<b>${cs.length?(sum(cs,c=>c.freq)/cs.length).toFixed(2):'0'} 次/月</b>（来源：客户档案「消费频次」字段）。</li>
+          <li>累计消费合计：<b>¥${money(sum(cs,c=>c.total))}</b>；获客成本合计 <b>¥${money(sum(cs,c=>c.acqCost))}</b>。</li>
+          <li>客户净价值合计：<b>¥${money(sum(cs,c=>num(c.total)-num(c.acqCost)))}</b>。</li>
+          <li>复购明细依赖销售流水中的客户标识；当前版本销售流水未强制关联客户，因此不做自动复购推断，避免重复统计。</li>
+        </ul></div></div></div>`;
+  }else if(tab==='level'){
+    const lv=['新客','常客','高价值','待激活'];
+    h+=`<div class="grid g2">${lv.map(l=>{const list=cs.filter(c=>c.level===l);return `<div class="card"><div class="card-h"><h3>${l}</h3><span class="chip n">${list.length} 位</span></div><div class="card-b">
+      ${list.length?list.slice(0,8).map(c=>`<div class="risk-item"><div class="ic" style="background:var(--sage)"></div><div class="tx"><b>${esc(c.name||'未命名')}</b> · ${esc(c.type||'—')} · 频次 ${num(c.freq)} 次/月 · 累计 ¥${money(num(c.total))}<br>偏好：${esc(c.pref||'未填写')}　建议：${esc(c.note||'未填写')}</div></div>`).join(''):'<div class="mini">该分层暂无客户。</div>'}
+      <div class="mini mt14">${l==='高价值'?'建议：优先提供新品预览与定制方案沟通，不做价格让利。':l==='常客'?'建议：保持稳定上新告知与礼赠场景提醒。':l==='待激活'?'建议：仅在已获授权前提下进行一次场景化触达，控制触达频次。':'建议：记录偏好与来源，观察首购后的自然复购。'}</div>
+    </div></div>`;}).join('')}</div>`;
+  }else{
+    h+=`<div class="notice mb14">跟进提醒<b>仅包含已获信息授权</b>且跟进日期不晚于今日的客户。未授权客户不进入触达清单。系统不代为发送任何消息。</div>`;
+    h+=due.length?due.map(c=>`<div class="risk-item"><div class="ic" style="background:var(--info)"></div>
+      <div class="tx"><b>${esc(c.name||'未命名')}</b> · ${esc(c.type||'—')} · 跟进日 ${esc(c.followUp)}<br>
+      偏好：${esc(c.pref||'未填写')}｜历史反馈：${esc(c.feedback||'未填写')}｜运营建议：${esc(c.note||'未填写')}<br>
+      联系方式：${c.consent==='是'?esc(c.contact||'未填写'):'未授权'}</div></div>`).join('')
+      :'<div class="empty"><b>暂无到期跟进事项</b><br>可在客户档案中设置「跟进提醒日期」。</div>';
+  }
+  return h;
+}
+function syncClients(){
+  const names=new Set((DB.customers||[]).map(c=>c.name));let n=0;
+  (DB.orders||[]).filter(o=>!o.demo&&o.client).forEach(o=>{
+    if(!names.has(o.client)){DB.customers=DB.customers||[];DB.customers.unshift({id:uid(),name:o.client,consent:'否',type:'团购客户',
+      source:'企业直客',acqCost:0,contact:'',pref:o.scheme||'',freq:0,total:num(o.qty)*num(o.unitPrice),level:'新客',
+      feedback:'',followUp:'',note:'由订单同步生成；未获信息授权，联系方式留空'});names.add(o.client);n++;}
+  });
+  commit(()=>{});toast(n?`已同步 ${n} 位客户，授权状态默认为「否」`:'订单客户均已存在于档案中');
+}
+
+/* ==================== 08 主理人协同与经营复盘 (P2) ==================== */
+function renderTeam(){
+  const ts=DB.tasks||[],rv=DB.reviews||[],tab=state.tab.team||'todo';
+  const overdue=ts.filter(t=>t.due&&t.due<todayStr()&&t.status!=='已完成'&&t.status!=='已取消');
+  const w=weekRange(),doneWeek=ts.filter(t=>t.status==='已完成'&&inRange(t.date,w.a,w.b));
+  const hours=sum(rv,r=>r.hours),prof=sum(rv,r=>r.profit);
+  let h=pageHead('主理人协同与经营复盘','两位主理人的待办分工、采购与活动计划、周月复盘及工时收益分析。','P2');
+  h+=`<div class="grid g4 mb14">
+    ${kpi('全部待办',ts.filter(t=>t.status!=='已完成').length,`已完成 ${ts.filter(t=>t.status==='已完成').length} 条`,'')}
+    ${kpi('逾期事项',overdue.length,'截止日已过且未完成',overdue.length?'k-bad':'')}
+    ${kpi('本周已完成',doneWeek.length,`${w.a} ~ ${w.b}`,'')}
+    ${kpi('工时收益','¥'+money0(safeDiv(prof,hours))+'<small>/h</small>','Σ 复盘利润 ÷ Σ 主理人工时',hours?'':'k-warn')}
+  </div>`;
+  h+=`<div class="tabs">
+    ${[['todo','待办与分工'],['review','经营复盘'],['hour','工时与收益']].map(([k,n])=>
+      `<button class="tab ${tab===k?'active':''}" onclick="state.tab.team='${k}';render()">${n}</button>`).join('')}
+    <div style="flex:1"></div>
+    <button class="btn sm" onclick="genReview()">一键生成本周复盘</button>
+    <button class="btn sm sage" onclick="addRow('${tab==='review'?'reviews':'tasks'}',tab==='review'?{period:weekRange().a+' ~ '+weekRange().b,type:'周复盘'}:{date:todayStr(),status:'待办',priority:'中',module:'其他'})">+ 新增</button></div>`;
+  if(tab==='todo'){
+    h+=`<div class="notice mb14">按「日 / 周 / 月」组织待办时，可在下方表格按日期与优先级筛选。两位主理人的分工记录在「主理人」字段；采购、订单、营销、活动计划通过「关联模块」区分。</div>`;
+    const groups=[['待办','r'],['进行中','b'],['已完成','g']];
+    h+=`<div class="grid g3 mb14">${groups.map(([st,c])=>{const list=ts.filter(t=>(t.status||'待办')===st);return `<div class="card"><div class="card-h"><h3>${st}</h3><span class="chip ${c}">${list.length}</span></div>
+      <div class="card-b scroll-y">${list.length?list.map(t=>`<div class="risk-item"><div class="ic" style="background:${t.due&&t.due<todayStr()&&st!=='已完成'?'var(--bad)':'var(--sage)'}"></div>
+        <div class="tx"><b>${esc(t.title||'未命名')}</b><br>${esc(t.owner||'未分配')} · ${esc(t.module||'—')} · 截止 ${esc(t.due||'未设置')} ${t.due&&t.due<todayStr()&&st!=='已完成'?'<span class="chip r">逾期</span>':''}
+        ${t.demo?'<span class="chip demo">示例</span>':''}</div></div>`).join(''):'<div class="mini">暂无事项</div>'}</div></div>`;}).join('')}</div>`;
+    h+=tableHTML('tasks',{title:'待办事项全量表',foot:'可由「经营驾驶舱」的下一周行动清单一键写入；重复标题会自动跳过。'});
+  }else if(tab==='review'){
+    h+=`<div class="notice mb14">周 / 月复盘记录包含<b>结论、经营问题、改善措施与跟踪、主理人工时、工时收益</b>。一键生成会按本周销售与费用流水自动填充营业额、真实利润与行动清单，<b>不覆盖已有记录</b>。</div>`;
+    h+=tableHTML('reviews',{title:'经营复盘记录',foot:'工时收益 = 真实利润 ÷ 主理人工时，用于评估时间投入与经营收益的匹配程度。'});
+  }else{
+    const ow=DB.owners||[];
+    h+=`<div class="grid g2">
+      <div class="card"><div class="card-h"><h3>主理人工时投入与报酬</h3></div><div class="card-b">
+        ${ow.length?`<table style="font-size:11.5px"><thead><tr><th style="background:var(--coffee)">主理人</th><th style="background:var(--coffee)">月工时</th><th style="background:var(--coffee)">工时单价</th><th style="background:var(--coffee)">固定报酬</th><th style="background:var(--coffee)">报酬合计</th></tr></thead><tbody>
+        ${ow.map(o=>`<tr><td>${esc(o.name||'—')}</td><td>${num(o.monthlyHours)} h</td><td>¥${money(num(o.hourlyRate))}/h</td><td>¥${money(num(o.monthlySalary))}</td><td style="font-weight:600">¥${money(num(o.monthlySalary)+num(o.hourlyRate)*num(o.monthlyHours))}</td></tr>`).join('')}
+        </tbody></table>`:'<div class="mini">尚未录入主理人报酬参数。</div>'}
+        <div class="hr"></div><div class="def-list">
+          <div class="def-item"><div class="n">报酬合计（计入经营成本）</div><div class="f">¥${money(sum(ow,o=>num(o.monthlySalary)+num(o.hourlyRate)*num(o.monthlyHours)))}</div><div class="d">来源：主理人报酬参数表；同时用于真实经营保本线计算。</div></div>
+          <div class="def-item"><div class="n">复盘累计工时</div><div class="f">${num(hours)} h</div><div class="d">来源：经营复盘记录「主理人工时」字段合计。</div></div>
+          <div class="def-item"><div class="n">工时收益</div><div class="f">¥${money(safeDiv(prof,hours))} / h</div><div class="d">Σ 复盘真实利润 ÷ Σ 复盘工时。未扣除报酬时为正不代表经营可持续，须结合真实经营利润判断。</div></div>
+        </div></div></div>
+      <div class="card"><div class="card-h"><h3>改善措施跟踪</h3></div><div class="card-b">
+        ${rv.length?rv.slice(0,10).map(r=>`<div class="risk-item"><div class="ic" style="background:var(--sage)"></div><div class="tx">
+          <b>${esc(r.period||'未命名周期')}</b> · ${esc(r.type||'—')}<br>结论：${esc(r.summary||'未填写')}<br>
+          问题：${esc(r.issues||'未填写')}<br>措施：${esc(r.actions||'未填写')}</div></div>`).join(''):'<div class="empty"><b>暂无复盘记录</b><br>点击「一键生成本周复盘」建立首条记录。</div>'}
+      </div></div></div>`;
+  }
+  return h;
+}
+function genReview(){
+  const w=weekRange(),key=w.a+' ~ '+w.b;
+  if((DB.reviews||[]).some(r=>r.period===key&&r.type==='周复盘')){toast('本周复盘记录已存在，未重复生成','err');return;}
+  const s=stats(w),acts=actionList(stats(monthRange()));
+  DB.reviews=DB.reviews||[];DB.reviews.unshift({id:uid(),period:key,type:'周复盘',revenue:s.revenue,profit:s.profitAfter,
+    summary:`本周营业额 ¥${money(s.revenue)}；贡献毛利 ¥${money(s.contribution)}（${pct(s.cr)}）；真实经营利润 ¥${money(s.profitAfter)}；真实经营保本线 ¥${money(s.be2)}。`,
+    issues:risksOf(s).map(r=>`[${r.lv}] ${r.t}`).join('\n'),
+    actions:acts.join('\n'),hours:sum(DB.owners||[],o=>num(o.monthlyHours))/4,note:'由系统按本周流水生成，须主理人复核'});
+  commit(()=>{});toast('本周复盘已生成，请复核结论与改善措施');
+}
+
+/* ==================== 09 AI 运营任务中心 ==================== */
+const AUTO_TASKS=[
+  {f:'每日',n:'汇总销售及费用，生成经营简报',cap:'系统内可完成',c:'g',
+   how:'按当日 / 本周 / 本月流水自动汇总营业额、贡献毛利、真实利润、保本线与风险，导出文本简报。',btn:'生成经营简报',fn:'runDailyBrief()'},
+  {f:'每日',n:'扫描新增商业机会，发现高价值机会及时提醒',cap:'联网源 + 人工核实',c:'y',
+   how:'WorkBuddy 每日检索公开信息并生成可核查商机源（JSON/CSV）；系统从已配置 URL 联网拉取，强制标记「待核实」并按链接去重，主理人核实后进入排序。无 URL 时可用 CSV 导入。',btn:'立即拉取商机源',fn:'fetchOppFeeds()'},
+  {f:'每周',n:'生成经营诊断、库存分析及下一周行动清单',cap:'系统内可完成',c:'g',
+   how:'基于本地流水生成诊断结论、库存周转与补货建议、风险预警，并输出可写入待办的行动清单。',btn:'生成周诊断与行动清单',fn:'runWeeklyDiag()'},
+  {f:'每周',n:'输出值得重点跟进的商业机会及客户名单',cap:'系统内可完成',c:'g',
+   how:'按综合评分降序输出商机清单；客户名单仅包含已获信息授权的记录，未授权客户不进入触达清单。',btn:'导出重点跟进清单',fn:'runOppClientList()'},
+  {f:'每周',n:'生成品牌营销及内容发布计划',cap:'系统内部分可完成',c:'b',
+   how:'按在售商品与已确认商机生成下周内容发布计划草稿（状态：计划）；文案由结构化模板生成，须主理人审核。系统不联网抓取热点，不自动发布。',btn:'生成下周内容计划',fn:'runContentPlan()'},
+  {f:'节前 / 活动前 30 天',n:'启动礼赠产品及营销策划',cap:'系统内部分可完成',c:'b',
+   how:'扫描未来 30 天内已确认商机，生成礼赠方案设计、供应商交期确认、授权合规检查、营销策划筹备待办。效果图不自动生成。',btn:'启动节前筹备清单',fn:'runPreEvent()'},
+  {f:'每月',n:'生成完整经营复盘报告，评价各业务板块盈利能力',cap:'系统内可完成',c:'g',
+   how:'按月汇总营业额、真实利润、各板块营业额与板块毛利，生成月度复盘记录并导出报告文本。',btn:'生成月度复盘报告',fn:'runMonthlyReview()'}
+];
+function renderAI(){
+  let h=pageHead('AI 运营任务中心','七类自动化运营任务的能力边界、系统内落地方式与替代方案；所有对外动作须主理人确认。','自动化');
+  h+=`<div class="notice bad mb14"><b>执行原则：</b>
+    <ul>
+      <li><b>对外发布、客户联系、采购下单等动作必须由主理人确认，系统不擅自执行。</b>本页所有按钮仅生成本地文件、清单或草稿。</li>
+      <li>「系统内可完成」＝基于本地数据中心自动计算；「联网源 + 人工核实」＝浏览器从已配置数据源 URL 拉取线索，公开信息检索仍由 WorkBuddy 定时任务完成，系统不自行搜索网页。</li>
+      <li>每日商机检索已配置为 WorkBuddy 定时任务；本页按钮为<b>即时执行</b>，可随时手动拉取或导出。</li>
+    </ul></div>`;
+  h+=`<div class="grid g2">${AUTO_TASKS.map((t,i)=>`<div class="card"><div class="card-h"><span class="chip ${t.c==='g'?'g':t.c==='y'?'y':'b'}">${t.cap}</span>
+    <span class="chip n">${t.f}</span><div class="spacer"></div><span class="note">任务 ${i+1}</span></div>
+    <div class="card-b"><div class="section-t" style="margin-bottom:7px">${t.n}</div>
+    <div class="mini" style="line-height:1.9">${t.how}</div>
+    <div style="margin-top:12px"><button class="btn sm sage" onclick="${t.fn}">${t.btn}</button></div></div></div>`).join('')}</div>`;
+  h+=`<div class="card mt18"><div class="card-h"><h3>商机联网闭环</h3><span class="pill base">每日检索</span></div><div class="card-b">
+    <div class="notice mb14">联网检索由 WorkBuddy 定时任务完成并输出数据源；本系统负责拉取、去重、强制标记「待核实」与评分排序。<b>任何对外动作均须主理人确认。</b></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm sage" onclick="fetchOppFeeds()">立即拉取商机源</button>
+      <button class="btn sm" onclick="state.module='radar';state.tab.radar='feed';render()">配置数据源 URL</button>
+      <button class="btn sm" onclick="exportOppBrief()">导出商机跟进清单</button></div>
+  </div></div>`;
+  h+=`<div class="card mt18"><div class="card-h"><h3>系统能力边界与替代方案</h3><span class="pill base">建设要求 7</span></div><div class="card-b">
+    <div class="tbl-wrap"><table><thead><tr><th style="background:var(--coffee)">能力项</th><th style="background:var(--coffee)">当前支持</th><th style="background:var(--coffee)">限制说明</th><th style="background:var(--coffee)">可行替代方案</th></tr></thead><tbody>
+    ${[
+      ['统一数据中心联动','已实现','16 张数据表共享本机数据，销售、商品、订单、商机、客户联动','—'],
+      ['真实录入 / 编辑 / 计算 / 筛选 / 保存','已实现','所有表格单元格可编辑，计算列自动生成，localStorage 持久化','—'],
+      ['CSV / JSON 导入导出','已实现','支持整库 JSON 备份、分表 CSV、Excel 区域直接粘贴（Tab 分隔）','—'],
+      ['.xlsx 二进制直接解析','未实现','零外链离线实现，不内置 xlsx 解析库','在 Excel / WPS 中另存为 CSV，或直接复制区域粘贴导入'],
+      ['联网检索公开商业信息','部分支持','浏览器不自行搜索网页；可从已配置数据源 URL 拉取 JSON/CSV，需数据源允许跨域读取','由 WorkBuddy 定时任务检索并输出可核查链接；拉取结果强制「待核实」，主理人核实后才可改「已确认」'],
+      ['联网商机源订阅','已实现','支持多 URL、超时中止、链接+名称+日期去重；可在打开系统时自动拉取','数据源不可跨域时改用 WorkBuddy 生成的 CSV 经「导入数据」追加'],
+      ['自动生成图片效果图 / 视觉稿','未实现','当前版本不调用图像生成能力','由 WorkBuddy 侧图像能力生成后登记到「设计素材与案例库」'],
+      ['联网大模型文案生成','未实现','不调用外部模型','提供结构化写作模板，主理人编辑审核后保存为「待审核」'],
+      ['多端实时同步 / 双人并发编辑','未实现','数据保存在当前浏览器 localStorage','通过「导出 JSON 备份 → 另一设备导入」手工迁移；定时备份避免数据丢失'],
+      ['自动发布 / 自动联系客户 / 自动下单','禁止','按业务规则不得由系统擅自执行','系统仅生成报价单、内容与待办，主理人确认后自行执行'],
+      ['定时任务自动执行','需另行配置','本页为即时执行按钮','可在 WorkBuddy 中配置每日 / 每周 / 每月定时任务，输出报告与 CSV 供导入']
+    ].map(x=>`<tr><td><b>${x[0]}</b></td><td><span class="chip ${x[1]==='已实现'?'g':x[1]==='禁止'?'r':'y'}">${x[1]}</span></td>
+      <td style="color:var(--sub)">${x[2]}</td><td style="color:var(--sub)">${x[3]}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="notice warn mt14"><b>数据安全提示：</b>localStorage 属于浏览器本地存储，清理浏览器数据、更换设备或使用无痕模式会导致数据不可见。建议<b>每周导出一次 JSON 备份</b>并另存到文件目录。</div>
+  </div></div>`;
+  return h;
+}
+function runDailyBrief(){exportBrief();}
+function runWeeklyDiag(){
+  const w=weekRange(),s=stats(w),iv=inventoryStats(),L=[];
+  L.push(`精品小店智能经营中心 ${VERSION} · 周经营诊断`,`周期：${w.a} ~ ${w.b}　生成：${new Date().toLocaleString('zh-CN',{hour12:false})}`,
+    `数据模式：${DB.meta.demoMode?'示例数据（禁止用于决策）':'真实经营数据'}`,'');
+  L.push('一、经营指标');
+  L.push(`营业额 ¥${money(s.revenue)}｜贡献毛利 ¥${money(s.contribution)}（${pct(s.cr)}）｜固定成本 ¥${money(s.fixed)}｜报酬 ¥${money(s.ownerPay)}｜真实利润 ¥${money(s.profitAfter)}`);
+  L.push(`真实经营保本线 ¥${money(s.be2)}｜当前 ${s.revenue>=s.be2?'已越过':'尚缺 ¥'+money(s.be2-s.revenue)}`,'');
+  L.push('二、库存分析');
+  L.push(`库存金额 ¥${money(iv.amount)}｜库存周转 ${iv.turnover.toFixed(2)} 次/月｜低于安全库存 ${iv.low.length} 个｜滞销/偏高 ${iv.slow.length} 个`);
+  (DB.products||[]).slice(0,20).forEach(p=>{const r=replenishOf(p);if(r.lv!=='正常')L.push(`  · ${p.name||p.sku}：${r.lv}｜库存 ${num(p.stock)}｜建议 ${r.tip||'—'}`);});
+  L.push('', '三、风险预警');risksOf(s).forEach((r,i)=>L.push(`${i+1}. [${r.lv}] ${r.t}`));
+  L.push('', '四、下一周行动清单');actionList(stats(monthRange())).forEach((a,i)=>L.push(`${i+1}. ${a}`));
+  L.push('','说明：本诊断基于本地数据规则计算，未包含外部市场信息。对外发布、客户联系、采购下单须主理人确认。');
+  download(`周经营诊断_${VERSION}_${w.a}.txt`,L.join('\n'));
+  toast('周诊断已下载；可点击「经营驾驶舱 → 写入待办」同步行动清单');
+}
+function runOppClientList(){
+  const ops=(DB.opportunities||[]).filter(o=>!o.demo&&o.confirm!=='示例占位'&&o.confirm!=='已放弃').sort((a,b)=>scoreOf(b)-scoreOf(a));
+  const cs=(DB.customers||[]).filter(c=>c.consent==='是'&&(c.level==='高价值'||c.followUp));
+  const L=[`精品小店智能经营中心 ${VERSION} · 重点跟进清单`,`生成：${new Date().toLocaleString('zh-CN',{hour12:false})}`,'',
+    '一、商业机会（按综合评分降序）','说明：已确认须有可核查原文链接；待核实 / AI推测不是活动事实，不得据此联系客户。',''];
+  ops.slice(0,10).forEach((o,i)=>L.push(`${i+1}. [${o.confirm}] ${o.name||'未命名'} ｜${scoreOf(o).toFixed(1)} 分｜时间 ${o.date||'未填写'}｜链接 ${o.sourceUrl||'未提供'}｜下一步 ${o.action||'未填写'}`));
+  L.push('','二、客户名单（仅已获信息授权）','');
+  if(cs.length)cs.forEach((c,i)=>L.push(`${i+1}. ${c.name||'未命名'} ｜${c.type||'—'}｜分层 ${c.level||'—'}｜跟进日 ${c.followUp||'未设置'}｜偏好 ${c.pref||'未填写'}`));
+  else L.push('暂无已授权且需要跟进的客户记录。未授权客户不进入触达清单。');
+  L.push('','对外发布与客户联系须由主理人确认后自行执行；系统不代为执行。');
+  download(`重点跟进清单_${VERSION}_${todayStr()}.txt`,L.join('\n'));toast('重点跟进清单已导出');
+}
+function runContentPlan(){
+  const topics=[];
+  (DB.products||[]).filter(p=>p.status==='在售').slice(0,2).forEach(p=>topics.push({t:`选品记录：${p.name||p.sku}`,ch:'小红书'}));
+  (DB.opportunities||[]).filter(o=>o.confirm==='已确认'&&String(o.sourceUrl||'').trim()).slice(0,1).forEach(o=>topics.push({t:`场景搭配：${o.scenario||o.type||'礼赠'}`,ch:'微信朋友圈'}));
+  if(!topics.length){toast('暂无在售商品或已确认商机，请先录入数据后再生成计划','err');return;}
+  const d=new Date(),day=(d.getDay()+6)%7,mon=new Date(d);mon.setDate(d.getDate()-day+7);
+  const dates=[0,2,4].map(i=>{const x=new Date(mon);x.setDate(mon.getDate()+i);return dstr(x);});
+  let n=0;topics.slice(0,3).forEach((tp,i)=>{
+    const title=`${tp.t}（计划草稿）`;
+    if((DB.marketing||[]).some(m=>m.title===title))return;
+    DB.marketing=DB.marketing||[];DB.marketing.unshift({id:uid(),date:dates[i]||todayStr(),channel:tp.ch,theme:tp.t,
+      title,content:'待主理人撰写；可使用「品牌营销与内容运营 → 文案写作模板」生成草稿。',cost:0,leads:0,deals:0,profit:0,status:'计划',owner:''});n++;
+  });
+  commit(()=>{});toast(n?`已生成 ${n} 条内容计划草稿（状态：计划），请审核后发布`:'相同计划已存在，未重复生成');
+}
+function runPreEvent(){
+  const from=todayStr(),to=dstr(new Date(Date.now()+30*864e5));
+  const ops=(DB.opportunities||[]).filter(o=>!o.demo&&o.confirm==='已确认'&&o.date&&o.date>=from&&o.date<=to);
+  const base=[`礼赠产品方案设计：从现有商品组合 2–3 套方案并测算单份成本`,
+    `供应商交期与起订量确认：核对交付可行性，采购下单须主理人确认`,
+    `授权合规检查：核对明星肖像、名称、官方标识等受保护素材的授权状态`,
+    `营销内容策划：确定发布渠道与文案，发布前由主理人审核`,
+    `预付款与资金占用评估：确定预付款比例，评估垫资风险`];
+  let n=0;const exist=new Set((DB.tasks||[]).map(t=>t.title));
+  base.forEach((b,i)=>{
+    const title=ops.length?`【节前30天】${ops[0].name||'活动'} · ${b}`:`【节前30天筹备】${b}`;
+    if(exist.has(title))return;
+    DB.tasks=DB.tasks||[];DB.tasks.unshift({id:uid(),date:todayStr(),title,owner:i%2===0?(DB.meta.owners[0]||''):(DB.meta.owners[1]||''),
+      module:['订单','采购','订单','营销','财务'][i],priority:'高',due:to,status:'待办',note:ops.length?`关联商机 ${ops[0].name}｜活动日 ${ops[0].date}`:'未关联具体活动，通用筹备清单'});n++;
+  });
+  commit(()=>{});toast(n?`已写入 ${n} 条节前筹备待办${ops.length?`（关联 ${ops.length} 个未来30天内已确认商机）`:'（未找到已确认商机，生成通用筹备清单）'}`:'筹备待办已全部存在');
+}
+function runMonthlyReview(){
+  const m=monthRange(),key=m.a.slice(0,7),s=stats(m);
+  if(!(DB.reviews||[]).some(r=>r.period===key&&r.type==='月复盘')){
+    const segTxt=Object.keys(s.segMap).map(k=>`${k}：营业额 ¥${money(s.segMap[k].revenue)}，板块毛利 ¥${money(s.segMap[k].revenue-s.segMap[k].cogs)}，占比 ${pct(safeDiv(s.segMap[k].revenue,s.revenue))}`).join('；');
+    DB.reviews=DB.reviews||[];DB.reviews.unshift({id:uid(),period:key,type:'月复盘',revenue:s.revenue,profit:s.profitAfter,
+      summary:`本月营业额 ¥${money(s.revenue)}；真实经营利润 ¥${money(s.profitAfter)}；真实经营保本线 ¥${money(s.be2)}；目标达成率 ${pct(s.targetRate)}。`,
+      issues:risksOf(s).map(r=>`[${r.lv}] ${r.t}`).join('\n'),
+      actions:`板块盈利能力：${segTxt||'暂无板块数据'}。\n`+actionList(s).join('\n'),
+      hours:sum(DB.owners||[],o=>num(o.monthlyHours)),note:'由系统按月生成，须主理人复核'});
+    saveDB(true);
+  }
+  const L=[`精品小店智能经营中心 ${VERSION} · 月度经营复盘报告`,`月份：${key}　生成：${new Date().toLocaleString('zh-CN',{hour12:false})}`,
+    `数据模式：${DB.meta.demoMode?'示例数据（禁止用于决策）':'真实经营数据'}`,'',
+    '一、核心指标',
+    `营业额 ¥${money(s.revenue)}｜商品成本 ¥${money(s.cogs)}｜变动费用 ¥${money(s.varExp)}｜贡献毛利 ¥${money(s.contribution)}（${pct(s.cr)}）`,
+    `固定成本 ¥${money(s.fixed)}｜主理人报酬 ¥${money(s.ownerPay)}｜不计报酬利润 ¥${money(s.profitBefore)}｜真实经营利润 ¥${money(s.profitAfter)}`,
+    `保本线（不计报酬）¥${money(s.be1)}｜真实经营保本线 ¥${money(s.be2)}｜月度目标 ¥${money(s.target)}｜达成率 ${pct(s.targetRate)}`,'',
+    '二、各业务板块盈利能力','口径：板块营业额、板块毛利（营业额 − 商品成本）；共同变动费用未分摊到板块。',''];
+  Object.keys(s.segMap).sort((a,b)=>(s.segMap[b].revenue-s.segMap[b].cogs)-(s.segMap[a].revenue-s.segMap[a].cogs)).forEach(k=>{
+    const x=s.segMap[k];L.push(`${k}｜营业额 ¥${money(x.revenue)}｜商品成本 ¥${money(x.cogs)}｜板块毛利 ¥${money(x.revenue-x.cogs)}｜板块毛利率 ${pct(safeDiv(x.revenue-x.cogs,x.revenue))}｜营业额占比 ${pct(safeDiv(x.revenue,s.revenue))}`);});
+  L.push('','三、库存与资金','',`库存金额 ¥${money(inventoryStats().amount)}｜在执行订单资金缺口 ¥${money(sum((DB.orders||[]).filter(o=>!['交付','回款','利润复盘'].includes(o.stage||'')),o=>orderFlags(o).gap))}`);
+  L.push('','四、风险预警');risksOf(s).forEach((r,i)=>L.push(`${i+1}. [${r.lv}] ${r.t}`));
+  L.push('','五、改善措施');actionList(s).forEach((a,i)=>L.push(`${i+1}. ${a}`));
+  L.push('','说明：本报告由本地数据按指标口径自动计算，未包含外部市场信息。对外动作须主理人确认。');
+  download(`月度经营复盘_${VERSION}_${key}.txt`,L.join('\n'));
+  toast('月度复盘记录已生成，报告已下载');
+}
+
+/* ==================== 10 数据中心与指标口径 ==================== */
+const METRICS=[
+  {n:'营业额',f:'Σ 销售流水.营业额；未录入时按 数量 × 单价',d:'sales.revenue / sales.qty × sales.unitPrice',c:'按统计区间过滤日期；团购订单交付后登记销售流水，避免重复统计。'},
+  {n:'商品成本',f:'Σ 销售流水.商品成本',d:'sales.cogs',c:'已售商品成本，不含固定费用与变动费用。'},
+  {n:'变动费用',f:'Σ 费用流水中 类型=变动 的金额',d:'expenses.amount (type=变动)',c:'包装耗材、平台配送等随营业额变动的支出。'},
+  {n:'贡献毛利',f:'营业额 − 商品成本 − 变动费用',d:'sales / expenses',c:'用于计算保本线，未扣固定成本与报酬。'},
+  {n:'综合贡献毛利率',f:'贡献毛利 ÷ 营业额',d:'同上',c:'为 0 时保本线无法计算，系统显示 0 并给出提示。'},
+  {n:'固定成本',f:'Σ 月固定成本参数表.金额 ＋ Σ 费用流水中 类型=固定 的金额',d:'fixedCosts.amount / expenses.amount',c:'固定成本参数按完整月度金额计入，不随统计区间折算。'},
+  {n:'主理人劳动报酬',f:'Σ（固定劳动报酬 ＋ 工时单价 × 月投入工时）',d:'owners.monthlySalary / hourlyRate / monthlyHours',c:'两位主理人分别核算后合计。'},
+  {n:'不计报酬经营利润',f:'贡献毛利 − 固定成本',d:'由上述指标推导',c:'衡量门店外部支出覆盖能力。'},
+  {n:'真实经营利润',f:'贡献毛利 − 固定成本 − 主理人劳动报酬',d:'由上述指标推导',c:'衡量经营是否真正可持续，是本系统核心结论指标。'},
+  {n:'保本营业额（不计报酬）',f:'固定成本 ÷ 综合贡献毛利率',d:'由上述指标推导',c:'不计主理人报酬的保本线。'},
+  {n:'真实经营保本营业额',f:'（固定成本 ＋ 主理人劳动报酬）÷ 综合贡献毛利率',d:'由上述指标推导',c:'计入主理人报酬后的真实保本线；两条保本线在驾驶舱并列展示。'},
+  {n:'月度目标达成率',f:'本月营业额 ÷ 月度营业额目标',d:'sales / settings.monthlyTarget',c:'目标未设置时显示 0%。'},
+  {n:'月底营业额预测',f:'本月营业额 ÷ 已过天数 × 当月总天数',d:'sales / 系统日期',c:'线性外推，不考虑节假日、活动订单与季节性波动，仅作参考。'},
+  {n:'月底真实利润预测',f:'月底营业额预测 × 综合贡献毛利率 − 固定成本 − 主理人报酬',d:'由上述指标推导',c:'按当前贡献毛利率推算，非承诺值。'},
+  {n:'板块营业额 / 板块毛利',f:'按 业务板块 分组：Σ营业额；板块毛利 = 板块营业额 − 板块商品成本',d:'sales.segment',c:'共同变动费用未分摊到板块，板块毛利不等于板块净利。'},
+  {n:'库存金额',f:'Σ（库存数量 × 单位成本）',d:'products.stock × products.unitCost',c:'反映库存资金占用。'},
+  {n:'库存周转',f:'本月商品成本 ÷ 库存金额',d:'sales.cogs / products',c:'估算值，次/月；未做期初/期末平均库存计算。'},
+  {n:'单品毛利率',f:'（售价 − 单位成本）÷ 售价',d:'products.sellPrice / unitCost',c:'按商品档案计算，不等于实际成交毛利率。'},
+  {n:'近30天销量 / 利润贡献',f:'按 关联商品ID 匹配销售流水：Σ数量；利润贡献 = Σ营业额 − Σ商品成本',d:'sales.productId / products.id',c:'未关联商品ID的流水不计入单品统计，但不影响营业额汇总，避免重复统计。'},
+  {n:'可售天数',f:'当前库存 ÷ 近30天日均销量',d:'products.stock / sales',c:'近30天无销量时显示「—」。'},
+  {n:'建议补货量',f:'max(0, ceil(日均销量 × (补货周期 ＋ 7 天)) − 当前库存)',d:'products.leadDays / stock / sales',c:'淘汰状态商品不生成补货建议；采购下单须主理人确认。'},
+  {n:'订单营业额',f:'数量 × 报价单价',d:'orders.qty × unitPrice',c:'预估口径，未考虑实际回款差异。'},
+  {n:'预估贡献利润 / 利润率',f:'订单营业额 − 数量 × 单份成本 − 附加成本；利润率 = 贡献利润 ÷ 订单营业额',d:'orders.qty / unitPrice / unitCost / extraCost',c:'共同固定费用未分摊；低利润阈值为 15%。'},
+  {n:'采购预算 / 资金缺口',f:'采购预算 = 数量 × 单份成本 ＋ 附加成本；资金缺口 = max(0, 采购预算 − 已收预付款)',d:'orders 同上 / prepay',c:'资金缺口合计用于驾驶舱现金流分析与垫资预警。'},
+  {n:'实际利润 / 预估实际偏差',f:'实际利润 = 实际回款 − 实际总成本；偏差 = 实际利润 − 预估贡献利润',d:'orders.actualRevenue / actualCost',c:'仅在录入实际数据后有参考意义。'},
+  {n:'商机综合评分',f:'Σ（六维 1–5 分 × 权重）÷ 5 × 100',d:'opportunities.s1~s6',c:'权重：利润潜力25%、订单规模20%、客户可触达性15%、品牌匹配度15%、交付能力15%、资金安全性10%（分越高风险越低）。'},
+  {n:'预计利润（商机）',f:'（预计单价 − 预计单份成本）× 预计数量',d:'opportunities.estPrice / estCost / estQty',c:'估算值，须标注为估算，不得作为已确认订单。'},
+  {n:'客户价值',f:'累计消费 − 获客成本',d:'customers.total / acqCost',c:'未获信息授权的客户不记录联系方式。'},
+  {n:'投产比',f:'成交额 ÷ 营销投入',d:'marketing.deals / cost',c:'咨询量、成交额由主理人按实际结果录入，系统不抓取平台数据。'},
+  {n:'工时收益',f:'Σ 复盘真实利润 ÷ Σ 复盘主理人工时',d:'reviews.profit / hours',c:'需结合真实经营利润判断，正值不代表经营可持续。'}
+];
+const WARNINGS=[
+  ['真实经营利润为负','真实经营利润 < 0','高','计入报酬后未覆盖全部成本'],
+  ['未达真实保本线','本月营业额 < 真实经营保本营业额','高','显示缺口金额'],
+  ['目标进度滞后','达成率 < 60% 且当月时间进度已过半','中','结合月底线性预测'],
+  ['贡献毛利率偏低','综合贡献毛利率 < 35%','中','固定成本与报酬摊薄压力大'],
+  ['库存资金占用偏高','库存金额 ÷ 本月营业额 > 1.2','中','控制补货与 SKU 数量'],
+  ['低于安全库存','库存数量 < 安全库存','中','生成补货建议'],
+  ['滞销 / 库存偏高','近30天无销量，或库存 ≥ 安全库存 × 3','中','评估淘汰或组合消化'],
+  ['订单垫资风险','预付款比例 < 30% 且 采购预算 > ¥3,000 且未交付','高','计算资金缺口'],
+  ['订单低利润','预估利润率 < 15%','中','复核定价与成本'],
+  ['交付延期','计划交付日 < 今日 且 阶段未到交付','高','看板标记已延期'],
+  ['商机缺少可核查链接','确认状态=已确认 且 原文链接为空','中','补录后方可触达']
+];
+function renderData(){
+  const tab=state.tab.data||'arch';
+  const cnt=Object.keys(SCHEMA).filter(k=>!SCHEMA[k].single&&Array.isArray(DB[k])).map(k=>`${SCHEMA[k].label} ${DB[k].length} 条`);
+  let h=pageHead('数据中心与指标口径','统一数据模型、字段对照、指标定义与计算公式、预警阈值、系统建设要求说明。','基础');
+  h+=`<div class="notice mb14"><b>统一数据中心：</b>全部模块共享同一份本机数据（localStorage Key：<code>${STORE_KEY}</code>），共 ${Object.keys(SCHEMA).length} 张数据表。
+    任一模块修改后即时保存并联动到其他模块，不重复录入、不重复统计。当前记录：${cnt.join(' / ')}。</div>`;
+  h+=`<div class="tabs">
+    ${[['arch','架构与联动关系'],['metric','核心指标定义'],['warn','预警阈值'],['field','字段键对照'],['req','系统建设要求']].map(([k,n])=>
+      `<button class="tab ${tab===k?'active':''}" onclick="state.tab.data='${k}';render()">${n}</button>`).join('')}</div>`;
+  if(tab==='arch'){
+    const links=[
+      ['销售流水','经营驾驶舱','营业额、贡献毛利、板块贡献、保本线、月底预测','按日期区间汇总'],
+      ['销售流水','商品分析','单品销量与利润贡献','按 关联商品ID 匹配，未关联不计入单品'],
+      ['团购订单','销售流水','交付后登记营业额与商品成本','一键登记，带 orderId 防重复'],
+      ['商业机会','团购订单','商机「转为订单」生成测算草稿','携带商机ID、确认状态与原文链接'],
+      ['商品档案','礼赠方案','自动组合现有 SKU 生成多套方案','仅使用在售且有成本的商品'],
+      ['商品档案','库存补货','补货建议、滞销与周转分析','按近30天销量与补货周期测算'],
+      ['供应商库','比价 / 交付可行性','同类商品多供应商比价','按报价、质量、交期排序'],
+      ['团购订单','经营驾驶舱','资金缺口合计与现金流分析','Σ 采购预算 − 已收预付款'],
+      ['团购订单','客户档案','从订单同步客户','授权状态默认「否」'],
+      ['商机 / 营销 / 待办','营销日历','按日期汇总三类事件','日历仅展示，不修改源数据'],
+      ['经营驾驶舱','协同待办','下一周行动清单一键写入','重复标题自动跳过'],
+      ['联网商机源','商业机会库','拉取 JSON/CSV 线索，按链接+名称+日期去重','强制标记「待核实」，不得自动确认为活动事实'],
+      ['全部集合','备份与导入','整库 JSON 备份 / CSV 分表导入导出','跨设备通过备份文件迁移']
+    ];
+    h+=`<div class="tbl-wrap"><table><thead><tr><th style="background:var(--coffee)">源数据</th><th style="background:var(--coffee)">目标模块</th><th style="background:var(--coffee)">联动内容</th><th style="background:var(--coffee)">联动规则</th></tr></thead><tbody>
+      ${links.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td style="color:var(--sub)">${x[2]}</td><td style="color:var(--sub)">${x[3]}</td></tr>`).join('')}
+    </tbody></table><div class="tbl-foot">订单 14 阶段状态机：${ORDER_STAGES.join(' → ')}</div></div>`;
+    h+=`<div class="grid g2 mt18">
+      <div class="card"><div class="card-h"><h3>数据集合清单</h3></div><div class="card-b">
+        <div class="def-list">${Object.keys(SCHEMA).map(k=>`<div class="def-item"><div class="n">${esc(SCHEMA[k].label)} <code style="color:var(--muted);font-size:10.5px">${k}</code></div>
+        <div class="d">${SCHEMA[k].single?'单条参数记录':'记录数 '+(DB[k]||[]).length+' 条'}${SCHEMA[k].single?'':'｜字段 '+SCHEMA[k].fields.length+' 个'}</div></div>`).join('')}</div></div></div>
+      <div class="card"><div class="card-h"><h3>数据保存与备份</h3></div><div class="card-b"><ul class="plain-list">
+        <li>所有编辑<b>即时写入 localStorage</b>，顶部「保存」按钮可手动确认写入。</li>
+        <li>修改、查询、筛选在各模块表格内完成；删除需二次确认。</li>
+        <li><b>整库 JSON 备份</b>包含全部集合、经营参数与元数据，文件名含版本与日期。</li>
+        <li>两位主理人共用同一浏览器时数据一致；换设备需导出 JSON 再导入。</li>
+        <li>示例数据记录带 <span class="chip demo">示例</span> 标记，可一键清除，与真实数据隔离。</li>
+        <li>商品图片压缩至最长边 320px 后存储，降低本地存储占用。</li>
+      </ul>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm sage" onclick="exportJSON()">导出整库备份</button>
+      <button class="btn sm" onclick="openImport()">导入数据</button><button class="btn sm" onclick="openSettings()">参数设置 / 示例数据</button></div></div></div></div>`;
+  }else if(tab==='metric'){
+    h+=`<div class="notice mb14">以下 ${METRICS.length} 项为核心指标口径。所有计算均由系统按此定义执行，未列出的对比基准（如虚构历史时段）一律不生成。</div>`;
+    h+=`<div class="def-list">${METRICS.map((m,i)=>`<div class="def-item"><div class="n">${i+1}. ${m.n}</div>
+      <div class="f">${esc(m.f)}</div><div class="d"><b>数据来源：</b>${esc(m.d)}<br><b>口径说明：</b>${esc(m.c)}</div></div>`).join('')}</div>`;
+  }else if(tab==='warn'){
+    h+=`<div class="notice mb14">预警由本地规则引擎按固定阈值生成，用于提示复核，<b>不构成经营决策</b>。阈值当前为系统内置值，未开放自定义。</div>`;
+    h+=`<div class="tbl-wrap"><table><thead><tr><th style="background:var(--coffee)">预警项</th><th style="background:var(--coffee)">触发条件</th><th style="background:var(--coffee)">等级</th><th style="background:var(--coffee)">输出说明</th></tr></thead><tbody>
+      ${WARNINGS.map(x=>`<tr><td><b>${x[0]}</b></td><td style="color:var(--sub)">${esc(x[1])}</td><td><span class="chip ${x[2]==='高'?'r':'y'}">${x[2]}</span></td><td style="color:var(--sub)">${esc(x[3])}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  }else if(tab==='field'){
+    h+=`<div class="notice mb14">CSV 导入时按<b>字段键</b>或<b>中文列名</b>匹配表头；计算列与图片列不参与导入。未匹配列自动忽略，不会写入数据中心。</div>`;
+    h+=Object.keys(SCHEMA).filter(k=>!SCHEMA[k].single).map(k=>`<div class="card mb14"><div class="card-h"><h3>${esc(SCHEMA[k].label)}</h3><span class="chip n">${k}</span></div><div class="card-b">
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${SCHEMA[k].fields.filter(c=>c.t!=='image').map(c=>
+        `<span class="chip ${c.t==='calc'?'s':'n'}" title="${esc(c.n)}">${c.k} · ${esc(c.n)}${c.t==='calc'?'（计算列）':''}</span>`).join('')}</div></div></div>`).join('');
+  }else{
+    h+=`<div class="grid g2">
+      <div class="card"><div class="card-h"><h3>建设要求逐项对照</h3></div><div class="card-b"><ul class="plain-list">
+        <li><b>① 统一数据中心：</b>16 张表共享同一数据源，销售、商品、库存、费用、客户、商机、订单联动，不重复录入统计。</li>
+        <li><b>② Excel / CSV 导入导出：</b>CSV 与 JSON 直接支持；Excel 区域可直接粘贴导入；.xlsx 需另存为 CSV。</li>
+        <li><b>③ 指标定义：</b>本页「核心指标定义」列出 ${METRICS.length} 项公式与数据来源。</li>
+        <li><b>④ 双人使用与备份：</b>共用本机浏览器数据；支持保存、修改、查询、JSON 备份与恢复。</li>
+        <li><b>⑤ 真实可操作：</b>全部表格支持录入、编辑、计算、筛选、删除与即时保存，非静态展示。</li>
+        <li><b>⑥ 示例数据隔离：</b>显式开关、全表标记、独立分列、一键清除，顶部常驻模式横幅。</li>
+        <li><b>⑦ 限制与替代：</b>见「AI 运营任务中心 → 系统能力边界与替代方案」。</li>
+        <li><b>⑧ 操作简化：</b>通用表格组件统一交互；商机转订单、订单登记销售流水、驾驶舱写入待办、周/月复盘一键生成，减少维护工作。</li>
+      </ul></div></div>
+      <div class="card"><div class="card-h"><h3>当前版本范围</h3></div><div class="card-b">
+        <div class="def-list">
+          <div class="def-item"><div class="n">P0（已完整实现）</div><div class="d">经营驾驶舱、商业机会雷达、团购与定制订单管理、商品·库存·供应商管理。</div></div>
+          <div class="def-item"><div class="n">P1（已实现基础功能，后续增强）</div><div class="d">礼赠产品设计与新品策划、品牌营销与内容运营、客户关系与会员运营。</div></div>
+          <div class="def-item"><div class="n">P2（已实现基础功能，后续增强）</div><div class="d">主理人协同与经营复盘。</div></div>
+          <div class="def-item"><div class="n">V1.1 / V1.4 增强</div><div class="d">V1.1：16 张表全模块演示数据一键载入 +「上月完整」驾驶舱；商机雷达联网数据源订阅（多 URL、去重、强制待核实）。V1.2：本机路径报错并引导至 CSV 导入。V1.3：预置公网商机源 URL 与 11 条可核查线索首屏快照。V1.4：演示模式下订单示例数据同时进入阶段看板、KPI、成本测算与交付计划（保留「示例」标记与禁止决策提示）。</div></div>
+          <div class="def-item"><div class="n">后续迭代方向</div><div class="d">线索自动核实与多源聚合、后端数据库与多端实时同步、图片效果图生成、指标阈值自定义、更多自动化定时任务。</div></div>
+        </div>
+        <div class="notice mt14">版本：<b>${VERSION}</b>。每次内容调整单独递增版本号，并在交付说明中标注改动落点。</div>
+      </div></div></div>`;
+  }
+  return h;
+}
+
+
+
+const VIEWS = {
+  dash:renderDash, radar:renderRadar, order:renderOrder, goods:renderGoods,
+  gift:renderGift, market:renderMarket, cust:renderCust, team:renderTeam,
+  ai:renderAI, data:renderData
+};
+
+if(!DB.meta.feedSeedV13){
+  const seen=new Set((DB.opportunities||[]).map(o=>[o.sourceUrl||'',o.name||'',o.date||''].join('|')));
+  FEED_SEED.forEach(r=>{
+    const key=[r.sourceUrl||'',r.name||'',r.date||''].join('|');
+    if(seen.has(key))return;seen.add(key);
+    DB.opportunities=DB.opportunities||[];
+    DB.opportunities.unshift(Object.assign({},r,{id:uid(),demo:false,fetched:true,feedAt:'2026-12-07 13:41:00',confirm:'待核实',stage:'待评估'}));
+  });
+  DB.meta.feedSeedV13=true;saveDB(true);
+}
+render();
+if(DB.settings.oppFeedAuto==='是'&&DB.settings.oppFeedUrl&&typeof fetch==='function'){
+  setTimeout(()=>{try{fetchOppFeeds(true);}catch(e){console.warn('商机源自动拉取失败',e);}},1500);
+}
+</script>
+</body>
+</html>
